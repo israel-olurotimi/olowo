@@ -47,6 +47,12 @@ const TONE = {
 };
 const PAGE_TONE = { '': 'clay', journal: 'ochre', about: 'plum', works: 'harbour', contact: 'fern' };
 const ROUTES = [['', 'Home'], ['journal', 'Journal'], ['about', 'About'], ['works', 'Works'], ['contact', 'Contact']];
+/* clean links: the built site sets <meta name="site-base">, and then pages live at /journal/, /about/ and /journal/<post>/ instead of after a # */
+const BASE = ((document.querySelector('meta[name="site-base"]') || {}).content) || '';
+const SLUGS = window.__SLUGS || {};
+const slugFromUrl = u => ((u || '').match(/\/([^/]+)\.html(?:$|[?#])/) || [])[1] || '';
+const urlFor = to => { if (!to) return BASE; if (to.startsWith('post-')) return BASE + 'journal/' + (SLUGS[to] || to) + '/'; return BASE + to + '/'; };
+const href = to => BASE ? urlFor(to) : '#' + to;
 
 const P = (...ps) => ps.map(x => /^<(h2|h3|blockquote|ul|ol|div|table)/.test(x) ? x : '<p>' + x + '</p>').join('');
 /* sample pictures: brand tones drawn as small SVGs, so they show inside the preview */
@@ -187,7 +193,7 @@ function fromEntry(e, i) {
     id, t: niceTitle(strip(parts[0])) || strip(summary).split(' ').slice(0, 8).join(' ') + '…',
     d: ((e.category || [])[0] || {}).term || '',
     date: e.published && e.published.$t ? new Date(e.published.$t) : null,
-    url: alt ? alt.href : BLOG, img, html: content || null, ex: clip(dek || strip(summary), 170),
+    url: alt ? alt.href : BLOG, slug: slugFromUrl(alt && alt.href), img, html: content || null, ex: clip(dek || strip(summary), 170),
     c: TONES[i % TONES.length], art: ARTS[i % ARTS.length], live: true,
   };
 }
@@ -195,7 +201,7 @@ function fromEntry(e, i) {
 const shortT = t => { const head = t.split(/:\s/)[0]; const base = head !== t && head.split(' ').length >= 2 ? head : t; return clip(base, 52); };
 const revive = ps => ps.map(p => ({ ...p, date: p.date ? new Date(p.date) : null }));
 function useJournal() {
-  const [posts, setPosts] = useState(() => { try { const c = JSON.parse(localStorage.getItem('oso-feed3') || 'null'); return c && c.length ? revive(c) : null; } catch (e) { return null; } });
+  const [posts, setPosts] = useState(() => { try { const c = JSON.parse(localStorage.getItem('oso-feed3') || 'null'); if (c && c.length) return revive(c); } catch (e) {} return window.__FEED ? window.__FEED.map(fromEntry) : null; });
   useEffect(() => {
     let on = true;
     (async () => {
@@ -214,9 +220,10 @@ function useJournal() {
     })();
     return () => { on = false; };
   }, []);
-  return posts || JOURNAL;
+  return posts || (BASE ? [] : JOURNAL);
 }
 const FULL = {};
+if (window.__POST) FULL[window.__POST.id] = window.__POST.html;
 function useFullPost(p) {
   const [html, setHtml] = useState(() => p && (p.html || FULL[p.id]) || null);
   useEffect(() => {
@@ -359,7 +366,7 @@ function Home({ go, posts }) {
       <div class="h2mid">
         <span class="h2lbl small mute">Recent pieces from his journal ↓</span>
         <div class="desk">
-          ${posts.slice(0, 4).map((j, i) => html`<a class="dc" key=${j.id} href=${'#' + j.id} onClick=${e => { e.preventDefault(); go(j.id); }} style=${{ '--o': offs[i], '--i': i }}>
+          ${posts.slice(0, 4).map((j, i) => html`<a class="dc" key=${j.id} href=${href(j.id)} onClick=${e => { e.preventDefault(); go(j.id); }} style=${{ '--o': offs[i], '--i': i }}>
             <${Cover} j=${j}/>
             <span class="top">${j.d || fmtShort(j.date)}</span>
             <h3>${shortT(j.t)}</h3>
@@ -370,7 +377,7 @@ function Home({ go, posts }) {
     </section>
     <section class="journal">
       <div class="jhead rv"><h2>The <span class="it">journal</span></h2><span class="small mute">Personal writing from Every Day Insight.</span></div>
-      ${posts.slice(0, 6).map((j, i) => html`<a class="entry rv" style=${{ '--i': i }} key=${j.id} href=${'#' + j.id} onClick=${e => { e.preventDefault(); go(j.id); }}>
+      ${posts.slice(0, 6).map((j, i) => html`<a class="entry rv" style=${{ '--i': i }} key=${j.id} href=${href(j.id)} onClick=${e => { e.preventDefault(); go(j.id); }}>
         <h3>${shortT(j.t)}</h3><span class="small mute c3">${fmtDate(j.date)}</span><span class="small r">Read →</span>
       </a>`)}
       <div style="display:flex;justify-content:space-between;margin-top:24px;gap:16px;flex-wrap:wrap" class="rv">
@@ -557,7 +564,7 @@ function Post({ go, posts, id }) {
     ${p.img ? html`<figure class="rphoto"><img src=${p.img} alt="" onError=${e => { e.target.closest('figure').style.display = 'none'; }}/></figure>` : !p.live ? html`<div class="rimg"><${Cover} j=${p}/></div>` : null}
     <div class="rbody" ref=${body}></div>
     <div class="rfoot"><a class="link" href=${p.url} target="_blank" rel="noopener">Read on Every Day Insight <span class="ar">↗</span></a>${nxt ? html`<button class="link" onClick=${() => go(nxt.id)}>Next: ${nxt.t} <span class="ar">→</span></button>` : null}</div>
-    ${more.length ? html`<div class="rmore">${more.map(m => html`<a key=${m.id} class="dc" href=${'#' + m.id} onClick=${e => { e.preventDefault(); go(m.id); }} style=${{ '--o': '0px' }}><${Cover} j=${m}/><span class="top">${m.d || fmtShort(m.date)}</span><h3>${shortT(m.t)}</h3></a>`)}</div>` : null}
+    ${more.length ? html`<div class="rmore">${more.map(m => html`<a key=${m.id} class="dc" href=${href(m.id)} onClick=${e => { e.preventDefault(); go(m.id); }} style=${{ '--o': '0px' }}><${Cover} j=${m}/><span class="top">${m.d || fmtShort(m.date)}</span><h3>${shortT(m.t)}</h3></a>`)}</div>` : null}
   </article>`;
 }
 
@@ -579,12 +586,12 @@ function Journal({ go, posts }) {
       <label class="search"><span class="small mute">Search</span><input id="j-search" type="search" value=${q} onInput=${e => { setQ(e.target.value); setN(10); }} placeholder="A word or a place"/></label>
     </div>
     ${!shown.length ? html`<p class="small mute" style="padding:40px var(--pad)">Nothing matches that yet.</p>` : null}
-    ${lead ? html`<a class="jlead rv" href=${'#' + lead.id} onClick=${e => { e.preventDefault(); go(lead.id); }}>
+    ${lead ? html`<a class="jlead rv" href=${href(lead.id)} onClick=${e => { e.preventDefault(); go(lead.id); }}>
       <div class="jl-img"><${Cover} j=${lead}/></div>
       <div class="jl-txt"><span class="small mute">${[lead.d, fmtDate(lead.date)].filter(Boolean).join(' · ')}</span><h2>${lead.t}</h2><p class="small">${lead.ex}</p><span class="link">Read <span class="ar">→</span></span></div>
     </a>` : null}
     <div class="jgrid">
-      ${rest.slice(0, n).map(j => html`<a class="jcard rv" key=${j.id} href=${'#' + j.id} onClick=${e => { e.preventDefault(); go(j.id); }}>
+      ${rest.slice(0, n).map(j => html`<a class="jcard rv" key=${j.id} href=${href(j.id)} onClick=${e => { e.preventDefault(); go(j.id); }}>
         <div class="jc-img"><${Cover} j=${j}/></div>
         <span class="small mute">${[j.d, fmtDate(j.date)].filter(Boolean).join(' · ')}</span>
         <h3>${shortT(j.t)}</h3>
@@ -595,7 +602,16 @@ function Journal({ go, posts }) {
 }
 
 /* ---------- app ---------- */
-const parse = () => { const r = location.hash.replace(/^#\/?/, ''); return ROUTES.some(([p]) => p === r) || /^post-\d+$/.test(r) ? r : ''; };
+const parseHash = () => { const r = location.hash.replace(/^#\/?/, ''); return ROUTES.some(([p]) => p === r) || /^post-\d+$/.test(r) ? r : ''; };
+const parse = () => {
+  if (!BASE) return parseHash();
+  if (location.hash.length > 1) { const r = parseHash(); history.replaceState(null, '', urlFor(r)); return r; }
+  let r = decodeURI(location.pathname); r = r.startsWith(BASE) ? r.slice(BASE.length) : r.replace(/^\//, ''); r = r.replace(/index\.html$/, '').replace(/\/+$/, '');
+  const m = r.match(/^journal\/(.+)$/);
+  if (m) { const id = Object.keys(SLUGS).find(k => SLUGS[k] === m[1]) || (/^post-\d+$/.test(m[1]) ? m[1] : ''); return id || 'journal'; }
+  return ROUTES.some(([p]) => p === r) ? r : '';
+};
+const setUrl = to => { if (BASE) history.pushState(null, '', urlFor(to)); else location.hash = to; };
 const seen = () => { try { return sessionStorage.getItem('oso-load') === '1'; } catch (e) { return false; } };
 const markSeen = () => { try { sessionStorage.setItem('oso-load', '1'); } catch (e) {} };
 
@@ -611,7 +627,7 @@ function App() {
 
   useEffect(() => {
     const f = () => { setRoute(parse()); window.scrollTo(0, 0); };
-    addEventListener('hashchange', f); return () => removeEventListener('hashchange', f);
+    const ev = BASE ? 'popstate' : 'hashchange'; addEventListener(ev, f); return () => removeEventListener(ev, f);
   }, []);
   useEffect(() => {
     document.body.classList.toggle('light', route === 'contact');
@@ -619,6 +635,11 @@ function App() {
     document.body.style.setProperty('--accent', route === 'contact' ? '#4F6140' : tn[2]);
   }, [route]);
   useEffect(() => { document.body.style.overflow = loading && !ready ? 'hidden' : ''; }, [loading, ready]);
+  useEffect(() => {
+    const name = 'Oluwatosin Samuel Olowo';
+    const pp = route.startsWith('post-') && posts.find(x => x.id === route);
+    document.title = pp ? pp.t + ' – ' + name : route ? (ROUTES.find(r => r[0] === route) || [0, ''])[1] + ' – ' + name : name;
+  }, [route, posts]);
   useEffect(() => {
     if (!ready || !pg.current) return;
     const el = pg.current; el.classList.remove('in');
@@ -630,12 +651,12 @@ function App() {
   const go = to => {
     if (busy.current) return;
     if (to === route) { window.scrollTo({ top: 0, behavior: reduce() ? 'auto' : 'smooth' }); return; }
-    if (reduce()) { location.hash = to; return; }
+    if (reduce()) { setUrl(to); setRoute(to); window.scrollTo(0, 0); return; }
     const isPost = to.startsWith('post-');
     const pp = isPost && posts.find(x => x.id === to);
     setWt({ c: pp ? pp.c : TONE[PAGE_TONE[to] || 'ochre'], label: isPost ? ((pp && pp.d) || 'Journal') : (ROUTES.find(r => r[0] === to) || [0, ''])[1] });
     busy.current = true; setWipe('in');
-    setTimeout(() => { location.hash = to; setRoute(to); window.scrollTo(0, 0); setWipe('out'); }, 900);
+    setTimeout(() => { setUrl(to); setRoute(to); window.scrollTo(0, 0); setWipe('out'); }, 900);
     setTimeout(() => { setWipe('reset'); }, 1900);
     setTimeout(() => { setWipe(''); busy.current = false; }, 1960);
   };
