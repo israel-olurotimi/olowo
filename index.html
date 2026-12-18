@@ -35,6 +35,18 @@ svg{display:block}
 #root .pre{max-width:760px;margin:0 auto;padding:120px var(--pad) 60px;opacity:0;animation:preShow .4s 4s forwards}
 #root .pre a{color:inherit}
 @keyframes preShow{to{opacity:1}}
+.nf{min-height:84svh;padding:140px var(--pad) 80px;max-width:1240px}
+.nf h1{margin:14px 0 26px;font:400 clamp(56px,9vw,150px)/.92 var(--serif);letter-spacing:-.015em}
+.nf-lede{max-width:46ch;margin:0 0 30px;font-size:clamp(16px,1.4vw,19px)}
+.nf-go{display:flex;flex-wrap:wrap;gap:14px 32px}
+.nf-list{margin-top:clamp(70px,10vw,130px);display:flex;flex-direction:column}
+.nf-list>span{padding-bottom:12px;border-bottom:1px solid var(--line)}
+.rstate{margin-top:18px;color:var(--mute)}.rstate a{color:var(--fg)}
+.fnote{padding:30px 0}.fnote a,.fnote .link{color:var(--fg)}
+.jpage .fnote{padding:40px var(--pad)}
+.ok button{margin-top:10px}
+.pulse{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.4}}
 .navbg{position:fixed;top:0;left:0;right:0;height:84px;z-index:39;pointer-events:none;background:linear-gradient(var(--bg) 58%,transparent);opacity:0;transition:opacity .5s}
 .navbg.on{opacity:1}
 .nav{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;justify-content:space-between;align-items:center;padding:16px var(--pad);mix-blend-mode:difference;color:#EDEAE4}
@@ -316,7 +328,7 @@ form.cf{display:flex;flex-direction:column;gap:18px}
 <script src="lib/react.production.min.js"></script>
 <script src="lib/react-dom.production.min.js"></script>
 <script src="lib/htm.umd.js"></script>
-<script src="lib/purify.min.js?v=1797587556"></script>
-<script src="app.js?v=1797587556"></script>
+<script src="lib/purify.min.js?v=1797588037"></script>
+<script src="app.js?v=1797588037"></script>
 </body>
 </html>

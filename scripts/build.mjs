@@ -105,13 +105,13 @@ const csp = extra => {
   ].join('; ');
 };
 
-function page(shell, { path, title, desc, image, type = 'website', ld, body, extra = '', noindex = false }) {
+function page(shell, { path, title, desc, image, type = 'website', ld, body, extra = '', noindex = false, article = null }) {
   const url = SITE + path;
   const head = [
     `<meta http-equiv="Content-Security-Policy" content="${esc(csp(extra))}">`,
     '<meta name="referrer" content="strict-origin-when-cross-origin">',
     `<meta name="site-base" content="${esc(BASE)}">`,
-    `<link rel="canonical" href="${esc(url)}">`,
+    noindex ? "" : `<link rel="canonical" href="${esc(url)}">`,
     noindex ? '<meta name="robots" content="noindex">' : '',
     `<meta property="og:site_name" content="${esc(NAME)}">`,
     `<meta property="og:type" content="${type}">`,
@@ -119,7 +119,16 @@ function page(shell, { path, title, desc, image, type = 'website', ld, body, ext
     `<meta property="og:description" content="${esc(desc)}">`,
     `<meta property="og:url" content="${esc(url)}">`,
     `<meta property="og:image" content="${esc(image || SITE + 'og.png')}">`,
+    image ? '' : '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">',
+    `<meta property="og:image:alt" content="${esc(image ? title : NAME + ', journalist and broadcaster')}">`,
+    '<meta property="og:locale" content="en_GB">',
+    article ? [`<meta property="article:published_time" content="${esc(article.published)}">`, `<meta property="article:modified_time" content="${esc(article.updated)}">`, `<meta property="article:author" content="${esc(SITE + 'about/')}">`].join('\n') : '',
     '<meta name="twitter:card" content="summary_large_image">',
+    `<meta name="twitter:title" content="${esc(title)}">`,
+    `<meta name="twitter:description" content="${esc(desc)}">`,
+    `<meta name="author" content="${esc(NAME)}">`,
+    `<link rel="manifest" href="${BASE}site.webmanifest">`,
+    '<meta name="apple-mobile-web-app-title" content="Olowo">',
     ld ? `<script type="application/ld+json">${json(ld)}</script>` : '',
   ].filter(Boolean).join('\n');
   return shell
@@ -155,7 +164,8 @@ async function main() {
   for (const f of ['og.png', 'favicon.ico', 'icon-32.png', 'icon-180.png', 'icon-192.png', 'icon-512.png']) if (existsSync(join(ROOT, f))) await cp(join(ROOT, f), join(OUT, f));
   await writeFile(join(OUT, '.nojekyll'), '');
 
-  await write('', page(shell, { path: '', ...PAGES[''], ld: person, extra: boot,
+  const website = { '@context': 'https://schema.org', '@type': 'WebSite', name: NAME, url: SITE, inLanguage: 'en', author: { '@type': 'Person', name: NAME } };
+  await write('', page(shell, { path: '', ...PAGES[''], ld: [person, website], extra: boot,
     body: `<h1>${NAME}</h1><p>${esc(PAGES[''].desc)}</p>${nav}<h2>The journal</h2>${list(posts.slice(0, 6))}` }));
   await write('journal', page(shell, { path: 'journal/', ...PAGES.journal, extra: boot,
     body: `<h1>The journal</h1><p>${esc(PAGES.journal.desc)}</p>${nav}${list(posts)}` }));
@@ -168,13 +178,15 @@ async function main() {
       datePublished: p.published, dateModified: p.updated, image: p.img || undefined, url: SITE + 'journal/' + p.slug + '/',
       mainEntityOfPage: SITE + 'journal/' + p.slug + '/', author: { '@type': 'Person', name: NAME, url: SITE } };
     await write('journal/' + p.slug, page(shell, { path: 'journal/' + p.slug + '/', title: `${p.title} – ${NAME}`, desc: p.desc,
-      image: p.img, type: 'article', ld,
+      image: p.img, type: 'article', ld, article: p,
       extra: boot.replace('</script>', `window.__POST=${json({ id: p.id, html: p.content })};</script>`),
       body: `<article><h1>${esc(p.title)}</h1><p><small>${esc(fmt(p.published))}</small></p>${p.text.map(t => `<p>${esc(t)}</p>`).join('')}</article>${nav}` }));
   }
-  await writeFile(join(OUT, '404.html'), page(shell, { path: '', ...PAGES[''], noindex: true, extra: boot, body: `<h1>Page not found</h1>${nav}` }));
+  await writeFile(join(OUT, '404.html'), page(shell, { path: '404.html', title: `Page not found – ${NAME}`, desc: 'This page isn’t here. The link may be mistyped, or the page may have moved.', noindex: true, extra: boot, body: `<h1>Page not found</h1><p>The link may be mistyped, or the page may have moved.</p>${nav}` }));
   const urls = [['', null], ['journal/', posts[0] && posts[0].updated], ['about/', null], ['works/', null], ['contact/', null], ...posts.map(p => ['journal/' + p.slug + '/', p.updated])];
   await writeFile(join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, d]) => `  <url><loc>${esc(SITE + u)}</loc>${d ? `<lastmod>${d.slice(0, 10)}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`);
+  await writeFile(join(OUT, 'site.webmanifest'), JSON.stringify({ name: NAME, short_name: 'Olowo', start_url: BASE, scope: BASE, display: 'browser', background_color: '#1B1A19', theme_color: '#1B1A19',
+    icons: [{ src: BASE + 'icon-192.png', sizes: '192x192', type: 'image/png' }, { src: BASE + 'icon-512.png', sizes: '512x512', type: 'image/png' }] }, null, 2));
   await writeFile(join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE}sitemap.xml\n`);
   if (existsSync(join(ROOT, 'CNAME'))) await cp(join(ROOT, 'CNAME'), join(OUT, 'CNAME'));
   console.log(`Built ${posts.length} posts and ${urls.length} pages into _site for ${SITE}`);

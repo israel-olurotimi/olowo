@@ -47,7 +47,7 @@ const TONE = {
   clay: ['#B4552F', '#5E2412', '#E07A4C'], harbour: ['#2E5D6B', '#0F2329', '#6FB1C2'], fern: ['#6C7B5C', '#262E20', '#9DB08A'],
   ochre: ['#C28C40', '#5E3C10', '#E2A85A'], plum: ['#7A5A6E', '#2A1C25', '#C39AB4'], slate: ['#4A4E57', '#17181C', '#A3A8B3'],
 };
-const PAGE_TONE = { '': 'clay', journal: 'ochre', about: 'plum', works: 'harbour', contact: 'fern' };
+const PAGE_TONE = { '': 'clay', journal: 'ochre', about: 'plum', works: 'harbour', contact: 'fern', notfound: 'slate' };
 const ROUTES = [['', 'Home'], ['journal', 'Journal'], ['about', 'About'], ['works', 'Works'], ['contact', 'Contact']];
 /* clean links: the built site sets <meta name="site-base">, and then pages live at /journal/, /about/ and /journal/<post>/ instead of after a # */
 const BASE = ((document.querySelector('meta[name="site-base"]') || {}).content) || '';
@@ -206,7 +206,8 @@ function fromEntry(e, i) {
 const shortT = t => { const head = t.split(/:\s/)[0]; const base = head !== t && head.split(' ').length >= 2 ? head : t; return clip(base, 52); };
 const revive = ps => ps.map(p => ({ ...p, date: p.date ? new Date(p.date) : null }));
 function useJournal() {
-  const [posts, setPosts] = useState(() => { try { const c = JSON.parse(localStorage.getItem('oso-feed3') || 'null'); if (c && c.length) return revive(c); } catch (e) {} return window.__FEED ? window.__FEED.map(fromEntry) : null; });
+  const [status, setStatus] = useState('pending');
+  const [posts, setPosts] = useState(() => { try { const c = JSON.parse(localStorage.getItem('oso-feed4') || 'null'); if (c && c.length) return revive(c); } catch (e) {} return window.__FEED ? window.__FEED.map(fromEntry) : null; });
   useEffect(() => {
     let on = true;
     (async () => {
@@ -218,14 +219,16 @@ function useJournal() {
         all = all.concat(es);
         if (es.length < PAGE) break;
       }
-      if (!on || !all.length) return;
+      if (!on) return;
+      if (!all.length) { setStatus('failed'); return; }
       const ps = all.map(fromEntry);
-      setPosts(ps);
-      try { localStorage.setItem('oso-feed3', JSON.stringify(ps.map(p => ({ ...p, html: null })))); } catch (e) {}
+      ps.forEach(p => { if (p.slug && !SLUGS[p.id] && !Object.values(SLUGS).includes(p.slug)) SLUGS[p.id] = p.slug; });
+      setPosts(ps); setStatus('live');
+      try { localStorage.setItem('oso-feed4', JSON.stringify(ps.map(p => ({ ...p, html: null })))); } catch (e) {}
     })();
     return () => { on = false; };
   }, []);
-  return posts || (BASE ? [] : JOURNAL);
+  return { posts: posts || (BASE ? [] : JOURNAL), status };
 }
 const FULL = {};
 if (window.__POST) FULL[window.__POST.id] = window.__POST.html;
@@ -366,7 +369,7 @@ function Loader({ onDone }) {
 }
 
 /* ---------- pages ---------- */
-function Home({ go, posts }) {
+function Home({ go, posts, feed }) {
   const [t, setT] = useState('');
   useEffect(() => {
     const f = () => { try { setT(new Date().toLocaleTimeString('en-GB', { timeZone: 'America/Dominica', hour: '2-digit', minute: '2-digit' })); } catch (e) { setT(''); } };
@@ -384,6 +387,7 @@ function Home({ go, posts }) {
       </div>
       <div class="h2mid">
         <span class="h2lbl small mute">Recent pieces from his journal ↓</span>
+        ${!posts.length ? html`<${FeedNote} feed=${feed}/>` : null}
         <div class="desk">
           ${posts.slice(0, 4).map((j, i) => html`<a class="dc" key=${j.id} href=${href(j.id)} onClick=${e => { e.preventDefault(); go(j.id); }} style=${{ '--o': offs[i], '--i': i }}>
             <${Cover} j=${j}/>
@@ -540,10 +544,10 @@ function Contact() {
           ? fetch('https://formsubmit.co/ajax/' + FORM_TO, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ name: f.name, email: f.email, about: f.why, message: f.msg, _subject: 'New note from your website: ' + f.why, _template: 'table', _captcha: 'false' }) })
             .then(r => r.ok ? r.json() : null).then(j => ({ ok: !!(j && String(j.success) === 'true') }))
           : fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ 'form-name': 'contact', name: f.name, email: f.email, why: f.why, msg: f.msg }).toString() });
-        req.then(r => { setDone(r.ok ? 'sent' : 'preview'); if (r.ok) reset(); })
-          .catch(() => setDone('preview')).finally(() => setSending(false));
+        req.then(r => { setDone(r.ok ? 'sent' : 'failed'); if (r.ok) reset(); })
+          .catch(() => setDone('failed')).finally(() => setSending(false));
       }}>
-        ${done ? html`<p class="ok" role="status">${done === 'sent' ? 'Thank you. Your note has been sent, and he will reply personally.' : 'Thank you. This preview can’t send notes yet; it will once the site is live.'}</p>` : html`
+        ${done === 'sent' ? html`<p class="ok" role="status">Thank you. Your note has been sent, and he will reply personally.</p>` : done === 'failed' ? html`<div class="ok" role="alert"><p>Sorry, your note didn’t send. Please try again, or email him at <a href=${'mailto:' + EMAIL}>${EMAIL}</a>.</p><button type="button" class="link" onClick=${() => setDone(false)}>Try again</button></div>` : html`
         <div class="fl"><label for="cf-name">Your name</label><input id="cf-name" required autocomplete="name" value=${f.name} onChange=${e => setF('name', e.target.value)}/></div>
         <div class="fl"><label for="cf-email">Email</label><input id="cf-email" type="email" required autocomplete="email" value=${f.email} onChange=${e => setF('email', e.target.value)}/></div>
         <div class="fl"><label for="cf-why">About</label><select id="cf-why" value=${f.why} onChange=${e => setF('why', e.target.value)}>${['Hosting or presenting', 'Writing', 'Media work or interview', 'A news tip', 'Something else'].map(o => html`<option key=${o}>${o}</option>`)}</select></div>
@@ -561,7 +565,14 @@ function Post({ go, posts, id }) {
   const body = useRef(null);
   useEffect(() => {
     if (!body.current) return;
-    if (full == null) { body.current.innerHTML = ''; const q = document.createElement('p'); q.className = 'mute'; q.textContent = p ? p.ex : ''; body.current.appendChild(q); return; }
+    if (full == null || full === '') {
+      body.current.innerHTML = '';
+      const q = document.createElement('p'); q.textContent = p ? p.ex : ''; body.current.appendChild(q);
+      const n = document.createElement('p'); n.className = 'rstate small';
+      if (full == null) { n.textContent = 'Loading the full piece…'; n.classList.add('pulse'); }
+      else { n.append('The full piece couldn’t load here just now. '); const a = document.createElement('a'); a.href = p ? p.url : BLOG; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Read it on Every Day Insight'; n.append(a, '.'); }
+      body.current.appendChild(n); return;
+    }
     const clean = window.DOMPurify ? window.DOMPurify.sanitize(full, { FORBID_TAGS: ['style', 'script', 'iframe', 'form'], FORBID_ATTR: ['style'] }) : null;
     if (clean != null) body.current.innerHTML = clean; else body.current.textContent = strip(full);
     body.current.querySelectorAll('a').forEach(a => { a.target = '_blank'; a.rel = 'noopener'; });
@@ -575,7 +586,7 @@ function Post({ go, posts, id }) {
     });
     while (body.current.firstElementChild && !body.current.firstElementChild.textContent.trim() && !body.current.firstElementChild.querySelector('img')) body.current.firstElementChild.remove();
   }, [id, full]);
-  if (!p) return html`<section class="read"><h1 class="rtitle">This piece has moved.</h1><button class="link" onClick=${() => go('journal')}>Back to the journal <span class="ar">→</span></button></section>`;
+  if (!p) return html`<${NotFound} go=${go} posts=${posts} piece/>`;
   const i = posts.indexOf(p);
   const nxt = posts[i + 1];
   const more = posts.filter(x => x !== p && x !== nxt).slice(0, 3);
@@ -590,7 +601,33 @@ function Post({ go, posts, id }) {
   </article>`;
 }
 
-function Journal({ go, posts }) {
+function NotFound({ go, posts, piece }) {
+  return html`<section class="nf">
+    <span class="small mute rv">${piece ? 'Piece not found' : 'Page not found'}</span>
+    <h1 class="rv">${piece ? html`This piece <span class="it">has moved.</span>` : html`This page <span class="it">isn’t here.</span>`}</h1>
+    <p class="nf-lede rv">${piece ? 'It may have been renamed or taken down on Every Day Insight.' : 'The link may be mistyped, or the page may have moved.'} Here is where to go next.</p>
+    <div class="nf-go rv">
+      <button class="link" onClick=${() => go('')}>Home <span class="ar">→</span></button>
+      <button class="link" onClick=${() => go('journal')}>The journal <span class="ar">→</span></button>
+      <a class="link" href=${BLOG} target="_blank" rel="noopener">Every Day Insight <span class="ar">${NE}</span></a>
+    </div>
+    ${posts.length ? html`<div class="nf-list"><span class="small mute rv">Latest from the journal</span>
+      ${posts.slice(0, 3).map((j, i) => html`<a class="entry rv" style=${{ '--i': i }} key=${j.id} href=${href(j.id)} onClick=${e => { e.preventDefault(); go(j.id); }}><h3>${shortT(j.t)}</h3><span class="small mute c3">${fmtDate(j.date)}</span><span class="small r">Read →</span></a>`)}
+    </div>` : null}
+  </section>`;
+}
+
+function Finding() {
+  return html`<section class="nf"><p class="small mute pulse">Finding this piece…</p></section>`;
+}
+
+function FeedNote({ feed }) {
+  return feed === 'failed'
+    ? html`<p class="fnote small">The journal couldn’t load just now. <button class="link" onClick=${() => location.reload()}>Try again</button> or read it on <a href=${BLOG} target="_blank" rel="noopener">Every Day Insight</a>.</p>`
+    : html`<p class="fnote small mute pulse">Loading his writing…</p>`;
+}
+
+function Journal({ go, posts, feed }) {
   const [topic, setTopic] = useState('All');
   const [q, setQ] = useState('');
   const [n, setN] = useState(10);
@@ -607,7 +644,7 @@ function Journal({ go, posts }) {
       ${topics.length > 2 ? html`<div class="chips" role="group" aria-label="Topics">${topics.map(t => html`<button key=${t} class=${topic === t ? 'on' : ''} aria-pressed=${topic === t} onClick=${() => { setTopic(t); setN(10); }}>${t}</button>`)}</div>` : html`<span class="small mute">${posts.length} pieces</span>`}
       <label class="search"><span class="small mute">Search</span><input id="j-search" type="search" value=${q} onInput=${e => { setQ(e.target.value); setN(10); }} placeholder="A word or a place"/></label>
     </div>
-    ${!shown.length ? html`<p class="small mute" style="padding:40px var(--pad)">Nothing matches that yet.</p>` : null}
+    ${!posts.length ? html`<${FeedNote} feed=${feed}/>` : !shown.length ? html`<p class="small mute" style="padding:40px var(--pad)">Nothing matches that yet.</p>` : null}
     ${lead ? html`<a class="jlead rv" href=${href(lead.id)} onClick=${e => { e.preventDefault(); go(lead.id); }}>
       <div class="jl-img"><${Cover} j=${lead}/></div>
       <div class="jl-txt"><span class="small mute">${[lead.d, fmtDate(lead.date)].filter(Boolean).join(' · ')}</span><h2>${lead.t}</h2><p class="small">${lead.ex}</p><span class="link">Read <span class="ar">→</span></span></div>
@@ -630,10 +667,9 @@ const parse = () => {
   if (location.hash.length > 1) { const r = parseHash(); history.replaceState(null, '', urlFor(r)); return r; }
   let r = decodeURI(location.pathname); r = r.startsWith(BASE) ? r.slice(BASE.length) : r.replace(/^\//, ''); r = r.replace(/index\.html$/, '').replace(/\/+$/, '');
   const m = r.match(/^journal\/(.+)$/);
-  if (m) { const id = Object.keys(SLUGS).find(k => SLUGS[k] === m[1]) || (/^post-\d+$/.test(m[1]) ? m[1] : ''); return id || 'journal'; }
+  if (m) { const id = Object.keys(SLUGS).find(k => SLUGS[k] === m[1]) || (/^post-\d+$/.test(m[1]) ? m[1] : ''); return id || 'find:' + m[1]; }
   if (ROUTES.some(([p]) => p === r)) return r;
-  if (r) history.replaceState(null, '', BASE);
-  return '';
+  return r ? 'notfound' : '';
 };
 const setUrl = to => { if (BASE) history.pushState(null, '', urlFor(to)); else location.hash = to; };
 const seen = () => { try { return sessionStorage.getItem('oso-load') === '1'; } catch (e) { return false; } };
@@ -646,7 +682,7 @@ function App() {
   const [wipe, setWipe] = useState('');
   const [wt, setWt] = useState({ c: TONE.clay, label: '' });
   const busy = useRef(false);
-  const posts = useJournal();
+  const { posts, status: feed } = useJournal();
   const [scr, setScr] = useState(false);
   useEffect(() => { const f = () => setScr(window.scrollY > 30); f(); addEventListener('scroll', f, { passive: true }); return () => removeEventListener('scroll', f); }, []);
   const pg = useRef(null);
@@ -662,9 +698,14 @@ function App() {
   }, [route]);
   useEffect(() => { document.body.style.overflow = loading && !ready ? 'hidden' : ''; }, [loading, ready]);
   useEffect(() => {
+    if (!route.startsWith('find:')) return;
+    const m = posts.find(x => x.slug === route.slice(5));
+    if (m) setRoute(m.id); else if (feed !== 'pending') setRoute('notfound');
+  }, [route, posts, feed]);
+  useEffect(() => {
     const name = 'Oluwatosin Samuel Olowo';
     const pp = route.startsWith('post-') && posts.find(x => x.id === route);
-    document.title = pp ? pp.t + ' – ' + name : route ? (ROUTES.find(r => r[0] === route) || [0, ''])[1] + ' – ' + name : name;
+    document.title = pp ? pp.t + ' – ' + name : route === 'notfound' || (route.startsWith('post-') && !pp) ? 'Page not found – ' + name : route.startsWith('find:') ? name : route ? (ROUTES.find(r => r[0] === route) || [0, ''])[1] + ' – ' + name : name;
   }, [route, posts]);
   useEffect(() => {
     if (!ready || !pg.current) return;
@@ -688,7 +729,7 @@ function App() {
   };
   const loaded = () => { markSeen(); setTimeout(() => setReady(true), 250); setTimeout(() => setLoading(false), 1200); };
 
-  const Page = route.startsWith('post-') ? Post : { '': Home, journal: Journal, about: About, works: Works, contact: Contact }[route];
+  const Page = route.startsWith('post-') ? Post : route.startsWith('find:') ? Finding : { '': Home, journal: Journal, about: About, works: Works, contact: Contact }[route] || NotFound;
   return html`
     ${loading ? html`<${Loader} onDone=${loaded}/>` : null}
     <div class=${'wipe ' + wipe} aria-hidden="true" style=${{ '--w0': wt.c[0], '--w1': wt.c[1] }}><i></i><i></i><i><span class="grain"></span><b>${wt.label}</b></i></div>
@@ -698,7 +739,7 @@ function App() {
       <button class="sig" onClick=${() => go('')} aria-label="Oluwatosin Olowo, home">Oluwatosin Olowo</button>
       <nav aria-label="Main">${ROUTES.map(([p, t]) => html`<button key=${p} aria-current=${route === p || (p === 'journal' && route.startsWith('post-')) ? 'page' : undefined} onClick=${() => go(p)}>${t}</button>`)}</nav>
     </header>
-    <main class="pg" ref=${pg} key=${route}><${Page} go=${go} posts=${posts} id=${route}/></main>
+    <main class="pg" ref=${pg} key=${route}><${Page} go=${go} posts=${posts} id=${route} feed=${feed}/></main>
     ${route !== 'contact' ? html`<footer class="foot"><span>© ${new Date().getFullYear()} Oluwatosin Samuel Olowo</span><span>Site by <a href=${REBRAND} target="_blank" rel="noopener">Rebrand — TheBrand</a></span></footer>` : null}
 `;
 }
