@@ -191,6 +191,8 @@ function fromEntry(e, i) {
     c: TONES[i % TONES.length], art: ARTS[i % ARTS.length], live: true,
   };
 }
+/* short headline for cards and lists: the part before a colon when it stands on its own, then cut to a whole word */
+const shortT = t => { const head = t.split(/:\s/)[0]; const base = head !== t && head.split(' ').length >= 2 ? head : t; return clip(base, 52); };
 const revive = ps => ps.map(p => ({ ...p, date: p.date ? new Date(p.date) : null }));
 function useJournal() {
   const [posts, setPosts] = useState(() => { try { const c = JSON.parse(localStorage.getItem('oso-feed3') || 'null'); return c && c.length ? revive(c) : null; } catch (e) { return null; } });
@@ -237,7 +239,7 @@ const fmtShort = d => { try { return d ? d.toLocaleDateString('en-GB', { day: 'n
 const fmtDate = d => { try { return d ? d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : ''; } catch (e) { return ''; } };
 
 function Cover({ j }) {
-  return html`<${React.Fragment}><${Tone} c=${j.c} art=${j.art}/>${j.img ? html`<img class="cimg" src=${j.img} alt="" loading="lazy" onError=${e => { e.target.style.display = 'none'; }}/>` : null}<//>`;
+  return html`<${React.Fragment}><${Tone} c=${j.c} art=${j.art}/>${j.img ? html`<img class="cimg" src=${j.img.replace('/s1600/', '/w900/').replace(/=s1600$/, '=w900')} decoding="async" alt="" loading="lazy" onError=${e => { e.target.style.display = 'none'; }}/>` : null}<//>`;
 }
 
 const WORKS = [
@@ -357,10 +359,10 @@ function Home({ go, posts }) {
       <div class="h2mid">
         <span class="h2lbl small mute">Recent pieces from his journal ↓</span>
         <div class="desk">
-          ${posts.slice(0, 4).map((j, i) => html`<a class="dc" key=${j.id} href=${'#' + j.id} onClick=${e => { e.preventDefault(); go(j.id); }} style=${{ '--o': offs[i] }}>
+          ${posts.slice(0, 4).map((j, i) => html`<a class="dc" key=${j.id} href=${'#' + j.id} onClick=${e => { e.preventDefault(); go(j.id); }} style=${{ '--o': offs[i], '--i': i }}>
             <${Cover} j=${j}/>
             <span class="top">${j.d || fmtShort(j.date)}</span>
-            <h3>${j.t}</h3>
+            <h3>${shortT(j.t)}</h3>
           </a>`)}
         </div>
       </div>
@@ -368,8 +370,8 @@ function Home({ go, posts }) {
     </section>
     <section class="journal">
       <div class="jhead rv"><h2>The <span class="it">journal</span></h2><span class="small mute">Personal writing from Every Day Insight.</span></div>
-      ${posts.slice(0, 6).map(j => html`<a class="entry rv" key=${j.id} href=${'#' + j.id} onClick=${e => { e.preventDefault(); go(j.id); }}>
-        <h3>${j.t}</h3><span class="small mute c3">${fmtDate(j.date)}</span><span class="small r">Read →</span>
+      ${posts.slice(0, 6).map((j, i) => html`<a class="entry rv" style=${{ '--i': i }} key=${j.id} href=${'#' + j.id} onClick=${e => { e.preventDefault(); go(j.id); }}>
+        <h3>${shortT(j.t)}</h3><span class="small mute c3">${fmtDate(j.date)}</span><span class="small r">Read →</span>
       </a>`)}
       <div style="display:flex;justify-content:space-between;margin-top:24px;gap:16px;flex-wrap:wrap" class="rv">
         <span></span>
@@ -555,7 +557,7 @@ function Post({ go, posts, id }) {
     ${p.img ? html`<figure class="rphoto"><img src=${p.img} alt="" onError=${e => { e.target.closest('figure').style.display = 'none'; }}/></figure>` : !p.live ? html`<div class="rimg"><${Cover} j=${p}/></div>` : null}
     <div class="rbody" ref=${body}></div>
     <div class="rfoot"><a class="link" href=${p.url} target="_blank" rel="noopener">Read on Every Day Insight <span class="ar">↗</span></a>${nxt ? html`<button class="link" onClick=${() => go(nxt.id)}>Next: ${nxt.t} <span class="ar">→</span></button>` : null}</div>
-    ${more.length ? html`<div class="rmore">${more.map(m => html`<a key=${m.id} class="dc" href=${'#' + m.id} onClick=${e => { e.preventDefault(); go(m.id); }} style=${{ '--o': '0px' }}><${Cover} j=${m}/><span class="top">${m.d || fmtShort(m.date)}</span><h3>${m.t}</h3></a>`)}</div>` : null}
+    ${more.length ? html`<div class="rmore">${more.map(m => html`<a key=${m.id} class="dc" href=${'#' + m.id} onClick=${e => { e.preventDefault(); go(m.id); }} style=${{ '--o': '0px' }}><${Cover} j=${m}/><span class="top">${m.d || fmtShort(m.date)}</span><h3>${shortT(m.t)}</h3></a>`)}</div>` : null}
   </article>`;
 }
 
@@ -585,7 +587,7 @@ function Journal({ go, posts }) {
       ${rest.slice(0, n).map(j => html`<a class="jcard rv" key=${j.id} href=${'#' + j.id} onClick=${e => { e.preventDefault(); go(j.id); }}>
         <div class="jc-img"><${Cover} j=${j}/></div>
         <span class="small mute">${[j.d, fmtDate(j.date)].filter(Boolean).join(' · ')}</span>
-        <h3>${j.t}</h3>
+        <h3>${shortT(j.t)}</h3>
       </a>`)}
     </div>
     ${rest.length > n ? html`<div style="text-align:center;padding:30px 0"><button class="send" style="background:var(--fg);color:var(--bg)" onClick=${() => setN(n + 9)}>Load more</button></div>` : null}
@@ -623,7 +625,7 @@ function App() {
     const t = setTimeout(() => el.classList.add('in'), 40);
     return () => clearTimeout(t);
   }, [route, ready]);
-  useReveal(route + (ready ? '1' : '0'));
+  useReveal(route + (ready ? '1' : '0') + posts.length + (posts[0] ? posts[0].id : ''));
 
   const go = to => {
     if (busy.current) return;
