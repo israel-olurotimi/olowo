@@ -91,7 +91,7 @@ svg{display:block}
 .jhead{display:flex;justify-content:space-between;align-items:end;gap:20px;border-bottom:1px solid var(--line);padding-bottom:18px;flex-wrap:wrap}
 .jhead h2{margin:0;font:400 clamp(54px,8vw,128px)/.9 var(--serif);letter-spacing:-.02em}
 .entry{display:grid;grid-template-columns:minmax(0,1fr) 160px 90px;gap:20px;align-items:baseline;padding:22px 0;border-bottom:1px solid var(--line);text-decoration:none;transition:padding .4s,color .3s}
-.entry h3{margin:0;font:400 clamp(22px,2.4vw,36px)/1.1 var(--sans);letter-spacing:-.03em}
+.entry h3{margin:0;font:400 clamp(22px,2.4vw,36px)/1.1 var(--sans);letter-spacing:-.03em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .entry:hover{padding-left:14px}
 .entry:hover h3{font-family:var(--serif);font-style:italic;letter-spacing:-.01em}
 .entry .r{text-align:right}
@@ -215,7 +215,8 @@ form.cf{display:flex;flex-direction:column;gap:18px}
 
 
 /* blog photos and reading page */
-.cimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 28%}
+.rphoto{margin:0 0 34px}.rphoto img{display:block;max-width:100%;max-height:78vh;width:auto;height:auto;margin:0 auto}
 .dc::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35),transparent 30%,transparent 50%,rgba(0,0,0,.6));pointer-events:none}
 .dc .top,.dc h3{z-index:1}
 .read{max-width:760px;margin:0 auto;padding:120px var(--pad) 40px}
@@ -246,13 +247,13 @@ form.cf{display:flex;flex-direction:column;gap:18px}
 .jlead{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:end;padding:40px var(--pad);text-decoration:none}
 .jl-img{position:relative;aspect-ratio:16/10;overflow:hidden;filter:grayscale(1) brightness(.8);transition:filter .8s}
 .jlead:hover .jl-img{filter:none}
-.jl-txt h2{margin:10px 0 14px;font:400 clamp(34px,3.8vw,60px)/1 var(--serif);letter-spacing:-.01em}
+.jl-txt h2{margin:10px 0 14px;font:400 clamp(34px,3.8vw,60px)/1 var(--serif);letter-spacing:-.01em;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .jl-txt p{margin:0 0 16px;max-width:46ch}
 .jgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px 18px;padding:20px var(--pad) 0}
 .jcard{text-decoration:none;display:flex;flex-direction:column;gap:10px}
 .jc-img{position:relative;aspect-ratio:4/3;overflow:hidden;filter:grayscale(1) brightness(.8);transition:filter .8s,transform .8s cubic-bezier(.2,.75,.1,1)}
 .jcard:hover .jc-img{filter:none;transform:translateY(-8px)}
-.jcard h3{margin:0;font:400 clamp(22px,1.9vw,28px)/1.08 var(--serif)}
+.jcard h3{margin:0;font:400 clamp(22px,1.9vw,28px)/1.08 var(--serif);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 @media(max-width:860px){.jtop,.jlead{grid-template-columns:1fr}.jgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.search input{width:160px}}
 @media(max-width:560px){.jgrid{grid-template-columns:1fr}.jbar{flex-direction:column;align-items:flex-start}}
 
@@ -268,7 +269,7 @@ form.cf{display:flex;flex-direction:column;gap:18px}
 .dc:hover,.dc:focus-visible{transform:translateY(calc(var(--o) - 22px));filter:none}
 .desk:hover .dc:not(:hover){filter:grayscale(1) brightness(.45)}
 .dc .top{position:absolute;left:14px;top:12px;font-size:12px}
-.dc h3{position:absolute;left:14px;right:14px;bottom:14px;margin:0;font:400 clamp(22px,1.9vw,30px)/1.04 var(--serif)}
+.dc h3{position:absolute;left:14px;right:14px;bottom:14px;margin:0;font:400 clamp(22px,1.9vw,30px)/1.04 var(--serif);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .h2name{margin:0;font:400 clamp(40px,9.7vw,184px)/.9 var(--sans);letter-spacing:-.05em;white-space:nowrap;border-top:1px solid var(--line);padding-top:14px}
 .h2name .it{letter-spacing:-.025em}
 @media(max-width:800px){
@@ -289,7 +290,7 @@ form.cf{display:flex;flex-direction:column;gap:18px}
 <script src="lib/react.production.min.js"></script>
 <script src="lib/react-dom.production.min.js"></script>
 <script src="lib/htm.umd.js"></script>
-<script src="lib/purify.min.js"></script>
-<script src="app.js"></script>
+<script src="lib/purify.min.js?v=202612180157"></script>
+<script src="app.js?v=202612180157"></script>
 </body>
 </html>

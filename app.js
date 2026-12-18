@@ -150,6 +150,7 @@ const FEED = (start, cb) => BLOG + 'feeds/posts/summary?alt=json-in-script&max-r
 const POSTURL = id => BLOG + 'feeds/posts/default/' + id.replace('post-', '') + '?alt=json-in-script&callback=__osoPost';
 const TONES = [['#B4552F', '#5E2412'], ['#2E5D6B', '#0F2329'], ['#6C7B5C', '#262E20'], ['#C28C40', '#5E3C10'], ['#7A5A6E', '#2A1C25'], ['#4A4E57', '#17181C']];
 const ARTS = ['sea', 'waves', 'hills', 'route'];
+const clip = (t, n) => { t = t.replace(/([a-z\)])([.!?])([A-Z][a-z])/g, '$1$2 $3'); if (t.length <= n) return t; const c = t.slice(0, n); return c.slice(0, Math.max(c.lastIndexOf(' '), n * .7)).replace(/[\s,;:.-]+$/, '') + '…'; };
 const strip = s => String(s || '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
 const jsonp = (url, cb) => new Promise(res => {
   const sc = document.createElement('script'); let done = false;
@@ -181,18 +182,18 @@ function fromEntry(e, i) {
   const dek = parts[1] ? strip(parts[1]) : '';
   let img = e.media$thumbnail && e.media$thumbnail.url;
   if (!img && content) { const m = content.match(/<img[^>]+src="([^"]+)"/i); img = m && m[1]; }
-  if (img) img = img.replace(/\/s\d+(-[a-z]\d*)*\//, '/s1200/').replace(/=s\d+(-c)?$/, '=s1200');
+  if (img) img = img.replace(/\/(s|w)\d+(-[a-z]\d*)*\//, '/s1600/').replace(/=[swh]\d+[^/]*$/, '=s1600').replace(/\/(default|mqdefault)\.jpg$/, '/hqdefault.jpg');
   return {
     id, t: niceTitle(strip(parts[0])) || strip(summary).split(' ').slice(0, 8).join(' ') + '…',
     d: ((e.category || [])[0] || {}).term || '',
     date: e.published && e.published.$t ? new Date(e.published.$t) : null,
-    url: alt ? alt.href : BLOG, img, html: content || null, ex: dek || strip(summary).slice(0, 180),
+    url: alt ? alt.href : BLOG, img, html: content || null, ex: clip(dek || strip(summary), 170),
     c: TONES[i % TONES.length], art: ARTS[i % ARTS.length], live: true,
   };
 }
 const revive = ps => ps.map(p => ({ ...p, date: p.date ? new Date(p.date) : null }));
 function useJournal() {
-  const [posts, setPosts] = useState(() => { try { const c = JSON.parse(localStorage.getItem('oso-feed2') || 'null'); return c && c.length ? revive(c) : null; } catch (e) { return null; } });
+  const [posts, setPosts] = useState(() => { try { const c = JSON.parse(localStorage.getItem('oso-feed3') || 'null'); return c && c.length ? revive(c) : null; } catch (e) { return null; } });
   useEffect(() => {
     let on = true;
     (async () => {
@@ -207,7 +208,7 @@ function useJournal() {
       if (!on || !all.length) return;
       const ps = all.map(fromEntry);
       setPosts(ps);
-      try { localStorage.setItem('oso-feed2', JSON.stringify(ps.map(p => ({ ...p, html: null })))); } catch (e) {}
+      try { localStorage.setItem('oso-feed3', JSON.stringify(ps.map(p => ({ ...p, html: null })))); } catch (e) {}
     })();
     return () => { on = false; };
   }, []);
@@ -551,7 +552,7 @@ function Post({ go, posts, id }) {
   return html`<article class="read">
     <div class="rmeta small mute"><button class="link" onClick=${() => go('journal')}>Journal</button>${p.d ? html`<span>${p.d}</span>` : null}<span>${fmtDate(p.date)}</span></div>
     <h1 class="rtitle">${p.t}</h1>
-    ${p.img || !p.live ? html`<div class="rimg"><${Cover} j=${p}/></div>` : null}
+    ${p.img ? html`<figure class="rphoto"><img src=${p.img} alt="" onError=${e => { e.target.closest('figure').style.display = 'none'; }}/></figure>` : !p.live ? html`<div class="rimg"><${Cover} j=${p}/></div>` : null}
     <div class="rbody" ref=${body}></div>
     <div class="rfoot"><a class="link" href=${p.url} target="_blank" rel="noopener">Read on Every Day Insight <span class="ar">↗</span></a>${nxt ? html`<button class="link" onClick=${() => go(nxt.id)}>Next: ${nxt.t} <span class="ar">→</span></button>` : null}</div>
     ${more.length ? html`<div class="rmore">${more.map(m => html`<a key=${m.id} class="dc" href=${'#' + m.id} onClick=${e => { e.preventDefault(); go(m.id); }} style=${{ '--o': '0px' }}><${Cover} j=${m}/><span class="top">${m.d || fmtShort(m.date)}</span><h3>${m.t}</h3></a>`)}</div>` : null}
