@@ -27,7 +27,7 @@ jobs:
       - name: Build pages from the Blogger feed
         run: node scripts/build.mjs
         env:
-          SITE_URL: ${{ vars.SITE_URL || 'https://israel-olurotimi.github.io/olowo/' }}
+          SITE_URL: ${{ vars.SITE_URL || 'https://olowooluwatosin.com/' }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

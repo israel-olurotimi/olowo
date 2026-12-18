@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, '_site');
-const SITE = (process.env.SITE_URL || 'https://israel-olurotimi.github.io/olowo/').replace(/\/?$/, '/');
+const SITE = (process.env.SITE_URL || 'https://olowooluwatosin.com/').replace(/\/?$/, '/');
 const BASE = new URL(SITE).pathname;
 const BLOG = 'https://everdayinsightblog.blogspot.com/';
 const NAME = 'Oluwatosin Samuel Olowo';
