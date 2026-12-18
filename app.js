@@ -540,14 +540,17 @@ function Contact() {
       </div>
       <form class="cf" name="contact" onSubmit=${e => {
         e.preventDefault(); if (sending) return; setSending(true);
+        /* FormSubmit can be slow or silent: give up after 20 seconds and offer email instead */
+        const ctl = 'AbortController' in window ? new AbortController() : null;
+        const timer = setTimeout(() => ctl && ctl.abort(), 20000);
         const req = FORM_TO
-          ? fetch('https://formsubmit.co/ajax/' + FORM_TO, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ name: f.name, email: f.email, about: f.why, message: f.msg, _subject: 'New note from your website: ' + f.why, _template: 'table', _captcha: 'false' }) })
-            .then(r => r.ok ? r.json() : null).then(j => ({ ok: !!(j && String(j.success) === 'true') }))
+          ? fetch('https://formsubmit.co/ajax/' + FORM_TO, { method: 'POST', signal: ctl && ctl.signal, headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ name: f.name, email: f.email, about: f.why, message: f.msg, _subject: 'New note from your website: ' + f.why, _template: 'table', _captcha: 'false' }) })
+            .then(r => r.json().catch(() => ({}))).then(j => ({ ok: String(j.success) === 'true', activate: /activat/i.test(String(j.message || '')) }))
           : fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ 'form-name': 'contact', name: f.name, email: f.email, why: f.why, msg: f.msg }).toString() });
-        req.then(r => { setDone(r.ok ? 'sent' : 'failed'); if (r.ok) reset(); })
-          .catch(() => setDone('failed')).finally(() => setSending(false));
+        req.then(r => { setDone(r.ok ? 'sent' : r.activate ? 'activate' : 'failed'); if (r.ok) reset(); })
+          .catch(() => setDone('failed')).finally(() => { clearTimeout(timer); setSending(false); });
       }}>
-        ${done === 'sent' ? html`<p class="ok" role="status">Thank you. Your note has been sent, and he will reply personally.</p>` : done === 'failed' ? html`<div class="ok" role="alert"><p>Sorry, your note didn’t send. Please try again, or email him at <a href=${'mailto:' + EMAIL}>${EMAIL}</a>.</p><button type="button" class="link" onClick=${() => setDone(false)}>Try again</button></div>` : html`
+        ${done === 'sent' ? html`<p class="ok" role="status">Thank you. Your note has been sent, and he will reply personally.</p>` : done === 'failed' || done === 'activate' ? html`<div class="ok" role="alert"><p>${done === 'activate' ? 'This form is almost ready: his inbox needs a one-time activation first. In the meantime, your note can go by email.' : 'Sorry, your note didn’t send. Please try again, or send it by email.'}</p><div class="ok-go"><a class="link" href=${'mailto:' + EMAIL + '?subject=' + encodeURIComponent('Note from your website: ' + f.why) + '&body=' + encodeURIComponent(f.msg + '\n\n' + f.name)}>Send by email</a><button type="button" class="link" onClick=${() => setDone(false)}>Try again</button></div></div>` : html`
         <div class="fl"><label for="cf-name">Your name</label><input id="cf-name" required autocomplete="name" value=${f.name} onChange=${e => setF('name', e.target.value)}/></div>
         <div class="fl"><label for="cf-email">Email</label><input id="cf-email" type="email" required autocomplete="email" value=${f.email} onChange=${e => setF('email', e.target.value)}/></div>
         <div class="fl"><label for="cf-why">About</label><select id="cf-why" value=${f.why} onChange=${e => setF('why', e.target.value)}>${['Hosting or presenting', 'Writing', 'Media work or interview', 'A news tip', 'Something else'].map(o => html`<option key=${o}>${o}</option>`)}</select></div>

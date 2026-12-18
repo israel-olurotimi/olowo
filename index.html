@@ -44,7 +44,6 @@ svg{display:block}
 .rstate{margin-top:18px;color:var(--mute)}.rstate a{color:var(--fg)}
 .fnote{padding:30px 0}.fnote a,.fnote .link{color:var(--fg)}
 .jpage .fnote{padding:40px var(--pad)}
-.ok button{margin-top:10px}
 .pulse{animation:pulse 1.6s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.4}}
 .navbg{position:fixed;top:0;left:0;right:0;height:84px;z-index:39;pointer-events:none;background:linear-gradient(var(--bg) 58%,transparent);opacity:0;transition:opacity .5s}
@@ -209,6 +208,10 @@ form.cf{display:flex;flex-direction:column;gap:18px}
 .fl label{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
 .fl input,.fl select,.fl textarea{border:0;border-bottom:1px solid #1B1A19;background:transparent;padding:8px 0;font:400 20px var(--serif);border-radius:0}
 .fl textarea{min-height:90px;resize:vertical}
+/* browsers paint autofilled fields grey-blue; keep them on the page colour */
+.fl input:-webkit-autofill,.fl input:-webkit-autofill:hover,.fl input:-webkit-autofill:focus{-webkit-box-shadow:0 0 0 60px var(--bg) inset;box-shadow:0 0 0 60px var(--bg) inset;-webkit-text-fill-color:var(--fg);caret-color:var(--fg);transition:background-color 9999s}
+.fl input:autofill{background:transparent}
+.ok-go{display:flex;gap:22px;flex-wrap:wrap;margin-top:10px}
 .send{align-self:flex-start;background:#1B1A19;color:#DEDCD7;border:0;border-radius:999px;padding:12px 22px;cursor:pointer;font:400 14px var(--sans);display:inline-flex;gap:10px;align-items:center}
 .send i{width:7px;height:7px;border-radius:50%;background:var(--accent)}
 .ok{font:400 24px/1.2 var(--serif);font-style:italic;margin:0}
@@ -328,7 +331,7 @@ form.cf{display:flex;flex-direction:column;gap:18px}
 <script src="lib/react.production.min.js"></script>
 <script src="lib/react-dom.production.min.js"></script>
 <script src="lib/htm.umd.js"></script>
-<script src="lib/purify.min.js?v=1797588037"></script>
-<script src="app.js?v=1797588037"></script>
+<script src="lib/purify.min.js?v=1797588669"></script>
+<script src="app.js?v=1797588669"></script>
 </body>
 </html>
