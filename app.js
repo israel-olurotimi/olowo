@@ -34,6 +34,7 @@ function useForm(key, init) {
 /* ---------- content ---------- */
 const BLOG = 'https://everdayinsightblog.blogspot.com/';
 const YT = 'https://www.youtube.com/@OlowoOluwatosin';
+const FB = 'https://www.facebook.com/olowo.oluwatosin.73/';
 /* Contact form: on GitHub Pages notes go through FormSubmit (free, no account) to this address.
    Put his email (or the private alias FormSubmit gives after the first confirmation) here.
    Left empty, the form posts to Netlify Forms instead. */
@@ -484,7 +485,7 @@ function Contact() {
       </div>
       <div>
         <span class="h">Elsewhere</span>
-        <p><a href=${BLOG} target="_blank" rel="noopener">Every Day Insight</a> (his journal)<br/><a href=${YT} target="_blank" rel="noopener">YouTube</a> (programmes and clips)</p>
+        <p><a href=${BLOG} target="_blank" rel="noopener">Every Day Insight</a> (his journal)<br/><a href=${YT} target="_blank" rel="noopener">YouTube</a> (programmes and clips)<br/><a href=${FB} target="_blank" rel="noopener">Facebook</a></p>
       </div>
       <form class="cf" name="contact" onSubmit=${e => {
         e.preventDefault(); if (sending) return; setSending(true);
