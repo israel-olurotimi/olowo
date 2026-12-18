@@ -5,6 +5,7 @@
 import { readFile, writeFile, mkdir, cp, rm } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -81,14 +82,32 @@ function toPost(e, i, used) {
 const PAGES = {
   '': { title: NAME, desc: `${NAME}: journalist, broadcaster and writer. His journal, his work in news and how to get in touch.` },
   journal: { title: `Journal – ${NAME}`, desc: `Everything ${NAME} writes on Every Day Insight, from news and Dominica to travel and more.` },
-  about: { title: `About – ${NAME}`, desc: `${NAME} is a journalist and broadcaster with more than fourteen years in news, from the Broadcasting Service of Ekiti State to studios, lecture halls and the page.` },
+  about: { title: `About – ${NAME}`, desc: `${NAME} is a journalist and broadcaster with more than fourteen years in news, from the Broadcasting Service of Ekiti State to studios, lecture halls and his own writing.` },
   works: { title: `Works – ${NAME}`, desc: `Programmes, clips and roles from ${NAME}'s work in news and broadcasting.` },
   contact: { title: `Contact – ${NAME}`, desc: `Get in touch with ${NAME}.` },
+};
+
+/* security policy: scripts only from this site and his Blogger feed, plus the exact inline data this page carries */
+const sha = s => `'sha256-${createHash('sha256').update(s, 'utf8').digest('base64')}'`;
+const csp = extra => {
+  const inline = [...extra.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => sha(m[1]));
+  return [
+    "default-src 'self'",
+    `script-src 'self' ${new URL(BLOG).origin} ${inline.join(' ')}`.trim(),
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "font-src https://fonts.gstatic.com",
+    "img-src 'self' data: https:",
+    "connect-src 'self' https://formsubmit.co",
+    "media-src https:", "frame-src https://www.youtube.com https://www.youtube-nocookie.com",
+    "form-action 'self' https://formsubmit.co", "base-uri 'self'", "object-src 'none'",
+  ].join('; ');
 };
 
 function page(shell, { path, title, desc, image, type = 'website', ld, body, extra = '', noindex = false }) {
   const url = SITE + path;
   const head = [
+    `<meta http-equiv="Content-Security-Policy" content="${esc(csp(extra))}">`,
+    '<meta name="referrer" content="strict-origin-when-cross-origin">',
     `<meta name="site-base" content="${esc(BASE)}">`,
     `<link rel="canonical" href="${esc(url)}">`,
     noindex ? '<meta name="robots" content="noindex">' : '',
@@ -104,7 +123,7 @@ function page(shell, { path, title, desc, image, type = 'website', ld, body, ext
   return shell
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(title)}</title>`)
     .replace(/<meta name="description"[^>]*>/, `<meta name="description" content="${esc(desc)}">\n${head}`)
-    .replace(/(src|href)="(lib\/|app\.js)/g, `$1="${BASE}$2`)
+    .replace(/(src|href)="(lib\/|app\.js|favicon\.ico|icon-)/g, `$1="${BASE}$2`)
     .replace('<div id="root"></div>', `<div id="root"><div class="pre" style="max-width:760px;margin:0 auto;padding:120px 24px 60px">${body}</div></div>\n${extra}`);
 }
 
@@ -131,6 +150,7 @@ async function main() {
   await mkdir(OUT, { recursive: true });
   await cp(join(ROOT, 'app.js'), join(OUT, 'app.js'));
   await cp(join(ROOT, 'lib'), join(OUT, 'lib'), { recursive: true });
+  for (const f of ['favicon.ico', 'icon-32.png', 'icon-180.png', 'icon-192.png', 'icon-512.png']) if (existsSync(join(ROOT, f))) await cp(join(ROOT, f), join(OUT, f));
   await writeFile(join(OUT, '.nojekyll'), '');
 
   await write('', page(shell, { path: '', ...PAGES[''], ld: person, extra: boot,

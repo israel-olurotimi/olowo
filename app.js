@@ -250,15 +250,15 @@ function Cover({ j }) {
 }
 
 const WORKS = [
-  { k: 'Programme | EKTV', t: 'Daybreak Nigeria', p: 'The morning programme. The day’s news, the guests behind it and the conversation that follows. Presenter on EKTV.', c: ['#B4552F', '#4A1C0E'] },
-  { k: 'Programme | EKTV', t: 'My Agenda', p: 'Current affairs that puts public issues to the people responsible for them. Presenter on EKTV.', c: ['#2E5D6B', '#0F2329'] },
-  { k: 'Bulletin | BSES', t: 'The News', p: 'Gathering, editing and reading the news for the Broadcasting Service of Ekiti State. Newscaster and news editor.', c: ['#3E3B37', '#121110'] },
-  { k: 'Clip 01 | YouTube', t: 'In the studio', p: 'Current affairs, live on air.', c: ['#6C7B5C', '#1E241A'], url: 'https://youtu.be/PQGYxY4T3wM', cta: 'Watch on YouTube', wide: true },
-  { k: 'Clip 02 | YouTube', t: 'Behind the desk', p: 'News presentation from the studio.', c: ['#C28C40', '#4A2F0C'], url: 'https://youtu.be/QozGepQXDsw', cta: 'Watch on YouTube', wide: true },
-  { k: 'YouTube', t: 'The channel', p: 'Programmes, interviews and clips, gathered in one place.', c: ['#B4552F', '#5E2412'], url: YT, cta: 'Visit the channel', wide: true },
-  { k: 'ADFIRC', t: 'Corporate affairs', p: 'Director of Corporate Affairs and Social Responsibilities: corporate image, organisational communication and social media publicity.', c: ['#7A5A6E', '#22171E'] },
-  { k: 'Federal Polytechnic, Ado-Ekiti', t: 'The lecture hall', p: 'Part-time lecturer, teaching and contributing to the academic development of students.', c: ['#4A4E57', '#15161A'] },
-  { k: 'Every Day Insight', t: 'The journal', p: 'His own writing on politics, culture, travel and climate, now from Dominica.', c: ['#8C6A4A', '#2E2116'], to: 'journal', cta: 'Read the journal' },
+  { k: 'Programme | EKTV', t: 'Daybreak Nigeria', art: 'daybreak', p: 'The morning programme. The day’s news, the guests behind it and the conversation that follows. Presenter on EKTV.', c: ['#B4552F', '#4A1C0E'] },
+  { k: 'Programme | EKTV', t: 'My Agenda', art: 'agenda', p: 'Current affairs that puts public issues to the people responsible for them. Presenter on EKTV.', c: ['#2E5D6B', '#0F2329'] },
+  { k: 'Bulletin | BSES', t: 'The News', art: 'tv', p: 'Gathering, editing and reading the news for the Broadcasting Service of Ekiti State. Newscaster and news editor.', c: ['#3E3B37', '#121110'] },
+  { k: 'Clip 01 | YouTube', t: 'In the studio', art: 'camera', p: 'Current affairs, live on air.', c: ['#6C7B5C', '#1E241A'], url: 'https://youtu.be/PQGYxY4T3wM', cta: 'Watch on YouTube', wide: true },
+  { k: 'Clip 02 | YouTube', t: 'Behind the desk', art: 'desk', p: 'News presentation from the studio.', c: ['#C28C40', '#4A2F0C'], url: 'https://youtu.be/QozGepQXDsw', cta: 'Watch on YouTube', wide: true },
+  { k: 'YouTube', t: 'The channel', art: 'play', p: 'Programmes, interviews and clips, gathered in one place.', c: ['#B4552F', '#5E2412'], url: YT, cta: 'Visit the channel', wide: true },
+  { k: 'ADFIRC', t: 'Corporate affairs', art: 'megaphone', p: 'Director of Corporate Affairs and Social Responsibilities: corporate image, organisational communication and social media publicity.', c: ['#7A5A6E', '#22171E'] },
+  { k: 'Federal Polytechnic, Ado-Ekiti', t: 'The lecture hall', art: 'lectern', p: 'Part-time lecturer, teaching and contributing to the academic development of students.', c: ['#4A4E57', '#15161A'] },
+  { k: 'Every Day Insight', t: 'The journal', art: 'pen', p: 'His own writing on politics, culture, travel and climate, now from Dominica.', c: ['#8C6A4A', '#2E2116'], to: 'journal', cta: 'Read the journal' },
 ];
 const NAMES = ['BSES', 'EKTV', 'ADFIRC', 'Fed Poly Ado-Ekiti', 'Every Day Insight'];
 
@@ -272,9 +272,21 @@ const LINE = {
   folder: 'M125 140V96H265V140M142 110H246M142 124H226M106 132H176L190 146H296V274H106ZM100 172H300L290 280H112ZM250 236L322 176L330 184L258 244L246 248Z',
   board: 'M100 92H300V218H100ZM140 218L120 298M260 218L280 298M200 218V286M124 124C144 116 162 132 182 122S222 114 244 126M124 150C150 142 176 158 206 148M124 176C138 170 152 178 166 172M226 182L238 196L264 164M240 232H268',
   cabrits: 'M50 232C86 164 122 150 152 196C176 150 214 136 262 232M36 232H364M70 256C90 250 110 262 130 256M180 270C200 264 220 276 240 270M262 252C282 246 302 258 322 252M220 222H262L255 231H227ZM240 222V194M240 196L258 218H240',
+  /* works */
+  daybreak: 'M70 230H330M130 230A70 70 0 0 1 270 230M200 140V112M150 160L134 142M250 160L266 142M120 200L96 192M280 200L304 192M160 252H220V290C220 300 212 306 202 306H178C168 306 160 300 160 290ZM220 262C238 262 238 288 220 288M180 244C174 236 186 230 180 222M200 244C194 236 206 230 200 222',
+  agenda: 'M100 110H230A12 12 0 0 1 242 122V180A12 12 0 0 1 230 192H140L118 214V192H100A12 12 0 0 1 88 180V122A12 12 0 0 1 100 110ZM108 134H220M108 152H200M108 170H180M180 206H300A12 12 0 0 1 312 218V266A12 12 0 0 1 300 278H284V298L262 278H180A12 12 0 0 1 168 266V218A12 12 0 0 1 180 206ZM228 228C228 214 252 214 252 228C252 238 240 238 240 250M240 262V264',
+  tv: 'M110 140H290A12 12 0 0 1 302 152V262A12 12 0 0 1 290 274H110A12 12 0 0 1 98 262V152A12 12 0 0 1 110 140ZM122 158H246V256H122ZM264 182A8 8 0 1 0 280 182A8 8 0 1 0 264 182M264 208A8 8 0 1 0 280 208A8 8 0 1 0 264 208M262 234H282M262 244H282M200 140L160 96M200 140L244 90M128 274L120 292M272 274L280 292M170 196A14 14 0 1 0 198 196A14 14 0 1 0 170 196M148 256C152 226 216 226 220 256',
+  camera: 'M150 150H262V214H150ZM262 172L300 160V204L262 194M162 150V132H210V150M150 192H118M206 214V236M206 236L160 300M206 236L252 300M206 236V300M236 136A5 5 0 1 0 246 136A5 5 0 1 0 236 136M170 170H200',
+  desk: 'M120 100H280V176H120ZM172 138A28 28 0 1 0 228 138A28 28 0 1 0 172 138M172 138H228M200 110C186 124 186 152 200 166M200 110C214 124 214 152 200 166M80 220H320M92 220L108 290M308 220L292 290M108 290H292M150 214L164 198H226L214 214M254 168A8 8 0 0 1 270 168V186A8 8 0 0 1 254 186ZM262 186V214M250 220V214H274V220M118 220V206H140V220',
+  play: 'M110 120H290A24 24 0 0 1 314 144V236A24 24 0 0 1 290 260H110A24 24 0 0 1 86 236V144A24 24 0 0 1 110 120ZM184 160L236 190L184 220ZM96 292H304M164 292A6 6 0 1 0 176 292A6 6 0 1 0 164 292',
+  megaphone: 'M110 170H140L250 116V264L140 210H110ZM140 170V210M150 214L164 258H184L174 220M272 158C288 176 288 204 272 222M294 136C320 166 320 214 294 244',
+  lectern: 'M140 166H260L244 198H156ZM170 166L178 150H222L230 166M200 150V166M190 198V280M210 198V280M150 292H250M172 280H228M246 170C262 146 256 124 236 116M232 112L226 124M120 120L154 160',
+  pen: 'M120 110H260V290H120ZM140 100V120M160 100V120M180 100V120M200 100V120M220 100V120M240 100V120M140 152H240M140 174H240M140 196H220M140 218H232M140 240H196M306 104L326 124L236 214L210 222L218 196ZM296 114L316 134M218 196L236 214',
 };
+/* the north-east arrow is drawn: iPhones turn the ↗ character into a blue emoji */
+const NE = html`<svg class="ne" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9L9 3M4.2 3H9V7.8" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 let uid = 0;
-function Tone({ c, art = 'sea', cap }) {
+function Tone({ c, art = 'sea', cap, dy = 0, sc = .92 }) {
   const id = useRef('t' + (uid++)).current;
   const shapes = {
     sea: html`<g><circle cx="300" cy="150" r="54" fill="#fff" opacity=".18"/><rect y="250" width="400" height="250" fill="#000" opacity=".22"/><path d="M0 250h400" stroke="#fff" stroke-opacity=".25"/></g>`,
@@ -289,7 +301,7 @@ function Tone({ c, art = 'sea', cap }) {
       <rect width="400" height="500" fill=${`url(#${id})`}/>
       ${LINE[art] ? html`<g><defs><filter id=${id + 'r'}><feTurbulence type="fractalNoise" baseFrequency=".018" numOctaves="1" seed="3"/><feDisplacementMap in="SourceGraphic" scale="2.2"/></filter></defs>
         ${art === 'onair' ? html`<text x="200" y="166" text-anchor="middle" font-family="'Instrument Serif',Georgia,serif" font-style="italic" font-size="34" fill="#F3F1EC" fill-opacity=".72" letter-spacing="2">On air</text>` : null}
-        <path d=${LINE[art]} transform="translate(200 175) scale(.92) translate(-200 -180)" fill="none" stroke="#F3F1EC" stroke-opacity=".72" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" filter=${`url(#${id}r)`}/></g>` : shapes[art]}
+        <path d=${LINE[art]} transform=${`translate(200 ${175 + dy}) scale(${sc}) translate(-200 -180)`} fill="none" stroke="#F3F1EC" stroke-opacity=".72" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" filter=${`url(#${id}r)`}/></g>` : shapes[art]}
     </svg>
     <div class="grain"></div>
     ${cap ? html`<span class="cap">${cap}</span>` : null}
@@ -299,11 +311,13 @@ function Tone({ c, art = 'sea', cap }) {
 /* ---------- motion helpers ---------- */
 function useReveal(dep) {
   useEffect(() => {
-    const els = document.querySelectorAll('.rv:not(.in)');
-    if (reduce() || !('IntersectionObserver' in window)) { els.forEach(e => e.classList.add('in')); return; }
-    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
-    els.forEach(e => io.observe(e));
-    return () => io.disconnect();
+    const all = () => document.querySelectorAll('.rv:not(.in)');
+    if (reduce() || !('IntersectionObserver' in window)) { const f = () => all().forEach(e => e.classList.add('in')); f(); const mo = new MutationObserver(f); mo.observe(document.body, { childList: true, subtree: true }); return () => mo.disconnect(); }
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -6% 0px' });
+    const watch = () => all().forEach(e => { if (!e.__rv) { e.__rv = 1; io.observe(e); } });
+    watch();
+    const mo = new MutationObserver(watch); mo.observe(document.body, { childList: true, subtree: true });
+    return () => { io.disconnect(); mo.disconnect(); all().forEach(e => { e.__rv = 0; }); };
   }, [dep]);
 }
 
@@ -358,7 +372,7 @@ function Home({ go, posts }) {
     <section class="hero2">
       <div class="h2top">
         <div class="h2bio small">
-          <p>Oluwatosin Samuel Olowo is a journalist and broadcaster with more than fourteen years in news, from the newsroom of the Broadcasting Service of Ekiti State to studios, lecture halls and the page.</p>
+          <p>Oluwatosin Samuel Olowo is a journalist and broadcaster with more than fourteen years in news, from the newsroom of the Broadcasting Service of Ekiti State to studios, lecture halls and his own writing.</p>
           <button class="link" onClick=${() => go('about')}>More about him <span class="ar">→</span></button>
         </div>
         <div class="h2meta small"><span>Portsmouth, Dominica</span><span class="mute">${t} local time</span></div>
@@ -484,8 +498,8 @@ function Works({ go }) {
     </section>
     <section class="wlist">
       ${WORKS.map((w, i) => html`<article class=${'work rv' + (w.wide ? ' wide' : '')} key=${w.t}>
-        <div class="poster" style=${w.wide ? 'aspect-ratio:16/10' : ''}><${Tone} c=${w.c} art=${['sea', 'waves', 'face', 'hills', 'route'][i % 5]}/><span class="t">${w.t}</span></div>
-        <div><h3>${w.t}</h3><p>${w.p}</p>${w.url ? html`<a class="link" href=${w.url} target="_blank" rel="noopener">${w.cta} <span class="ar">↗</span></a>` : w.to ? html`<button class="link" onClick=${() => go(w.to)}>${w.cta} <span class="ar">→</span></button>` : null}</div>
+        <div class="poster" style=${w.wide ? 'aspect-ratio:16/10' : ''}><${Tone} c=${w.c} art=${w.art} dy=${w.wide ? 34 : 0} sc=${w.wide ? .62 : .92}/><span class="t">${w.t}</span></div>
+        <div><h3>${w.t}</h3><p>${w.p}</p>${w.url ? html`<a class="link" href=${w.url} target="_blank" rel="noopener">${w.cta} <span class="ar">${NE}</span></a>` : w.to ? html`<button class="link" onClick=${() => go(w.to)}>${w.cta} <span class="ar">→</span></button>` : null}</div>
       </article>`)}
     </section>
     <section class="names">
@@ -556,15 +570,16 @@ function Post({ go, posts, id }) {
   }, [id, full]);
   if (!p) return html`<section class="read"><h1 class="rtitle">This piece has moved.</h1><button class="link" onClick=${() => go('journal')}>Back to the journal <span class="ar">→</span></button></section>`;
   const i = posts.indexOf(p);
-  const more = posts.filter(x => x.id !== id).slice(0, 3);
   const nxt = posts[i + 1];
+  const more = posts.filter(x => x !== p && x !== nxt).slice(0, 3);
   return html`<article class="read">
     <div class="rmeta small mute"><button class="link" onClick=${() => go('journal')}>Journal</button>${p.d ? html`<span>${p.d}</span>` : null}<span>${fmtDate(p.date)}</span></div>
     <h1 class="rtitle">${p.t}</h1>
     ${p.img ? html`<figure class="rphoto"><img src=${p.img} alt="" onError=${e => { e.target.closest('figure').style.display = 'none'; }}/></figure>` : !p.live ? html`<div class="rimg"><${Cover} j=${p}/></div>` : null}
     <div class="rbody" ref=${body}></div>
-    <div class="rfoot"><a class="link" href=${p.url} target="_blank" rel="noopener">Read on Every Day Insight <span class="ar">↗</span></a>${nxt ? html`<button class="link" onClick=${() => go(nxt.id)}>Next: ${nxt.t} <span class="ar">→</span></button>` : null}</div>
-    ${more.length ? html`<div class="rmore">${more.map(m => html`<a key=${m.id} class="dc" href=${href(m.id)} onClick=${e => { e.preventDefault(); go(m.id); }} style=${{ '--o': '0px' }}><${Cover} j=${m}/><span class="top">${m.d || fmtShort(m.date)}</span><h3>${shortT(m.t)}</h3></a>`)}</div>` : null}
+    <div class="rfoot"><a class="link small" href=${p.url} target="_blank" rel="noopener">Read on Every Day Insight <span class="ar">${NE}</span></a><button class="link small" onClick=${() => go('journal')}>All of his writing</button></div>
+    ${nxt ? html`<a class="rnext" href=${href(nxt.id)} onClick=${e => { e.preventDefault(); go(nxt.id); }}><span class="small mute">Next</span><span class="rn-t">${shortT(nxt.t)} <span class="ar">→</span></span></a>` : null}
+    ${more.length ? html`<div class="rmore-h small mute">More from the journal</div><div class="rmore">${more.map(m => html`<a key=${m.id} class="dc" href=${href(m.id)} onClick=${e => { e.preventDefault(); go(m.id); }} style=${{ '--o': '0px' }}><${Cover} j=${m}/><span class="top">${m.d || fmtShort(m.date)}</span><h3>${shortT(m.t)}</h3></a>`)}</div>` : null}
   </article>`;
 }
 
@@ -579,7 +594,7 @@ function Journal({ go, posts }) {
   return html`<div class="jpage">
     <section class="jtop">
       <h1 class="rv">The <span class="it">journal</span></h1>
-      <div class="rv"><p class="small">His writing on politics, culture, travel, climate and faith.</p><a class="link small" href=${BLOG} target="_blank" rel="noopener">Every Day Insight on Blogger <span class="ar">↗</span></a></div>
+      <div class="rv"><p class="small">His writing on politics, culture, travel, climate and faith.</p><a class="link small" href=${BLOG} target="_blank" rel="noopener">Every Day Insight on Blogger <span class="ar">${NE}</span></a></div>
     </section>
     <div class="jbar rv">
       ${topics.length > 2 ? html`<div class="chips" role="group" aria-label="Topics">${topics.map(t => html`<button key=${t} class=${topic === t ? 'on' : ''} aria-pressed=${topic === t} onClick=${() => { setTopic(t); setN(10); }}>${t}</button>`)}</div>` : html`<span class="small mute">${posts.length} pieces</span>`}
@@ -597,7 +612,7 @@ function Journal({ go, posts }) {
         <h3>${shortT(j.t)}</h3>
       </a>`)}
     </div>
-    ${rest.length > n ? html`<div style="text-align:center;padding:30px 0"><button class="send" style="background:var(--fg);color:var(--bg)" onClick=${() => setN(n + 9)}>Load more</button></div>` : null}
+    ${rest.length > n ? html`<div style="text-align:center;padding:30px 0"><button class="send" style="background:var(--fg);color:var(--bg)" onClick=${() => setN(n + 12)}>Load more</button></div>` : null}
   </div>`;
 }
 
@@ -623,6 +638,8 @@ function App() {
   const [wt, setWt] = useState({ c: TONE.clay, label: '' });
   const busy = useRef(false);
   const posts = useJournal();
+  const [scr, setScr] = useState(false);
+  useEffect(() => { const f = () => setScr(window.scrollY > 30); f(); addEventListener('scroll', f, { passive: true }); return () => removeEventListener('scroll', f); }, []);
   const pg = useRef(null);
 
   useEffect(() => {
@@ -667,6 +684,7 @@ function App() {
     ${loading ? html`<${Loader} onDone=${loaded}/>` : null}
     <div class=${'wipe ' + wipe} aria-hidden="true" style=${{ '--w0': wt.c[0], '--w1': wt.c[1] }}><i></i><i></i><i><span class="grain"></span><b>${wt.label}</b></i></div>
     <${Cursor}/>
+    <div class=${'navbg' + (scr ? ' on' : '')} aria-hidden="true"></div>
     <header class="nav">
       <button class="sig" onClick=${() => go('')} aria-label="Oluwatosin Olowo, home">Oluwatosin Olowo</button>
       <nav aria-label="Main">${ROUTES.map(([p, t]) => html`<button key=${p} aria-current=${route === p || (p === 'journal' && route.startsWith('post-')) ? 'page' : undefined} onClick=${() => go(p)}>${t}</button>`)}</nav>
