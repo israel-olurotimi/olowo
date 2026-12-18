@@ -38,7 +38,9 @@ const FB = 'https://www.facebook.com/olowo.oluwatosin.73/';
 /* Contact form: on GitHub Pages notes go through FormSubmit (free, no account) to this address.
    Put his email (or the private alias FormSubmit gives after the first confirmation) here.
    Left empty, the form posts to Netlify Forms instead. */
-const FORM_TO = '';
+const FORM_TO = 'olowooluwatosin123@gmail.com';
+const EMAIL = 'olowooluwatosin123@gmail.com';
+const PHONE = ['+17676128627', '+1 (767) 612-8627'];
 const REBRAND = 'https://rebrandthebrand.com';
 /* his brand colours: six warm, earthy tones. Each page owns one; the wipe and accent follow it. */
 const TONE = {
@@ -524,6 +526,8 @@ function Contact() {
         <p>Have a story in your community that should be told? Send it. Every note is read, and he replies personally.</p>
       </div>
       <div>
+        <span class="h">Direct</span>
+        <p><a href=${'mailto:' + EMAIL}>${EMAIL}</a><br/><a href=${'tel:' + PHONE[0]}>${PHONE[1]}</a></p>
         <span class="h">Elsewhere</span>
         <p><a href=${BLOG} target="_blank" rel="noopener">Every Day Insight</a> (his journal)<br/><a href=${YT} target="_blank" rel="noopener">YouTube</a> (programmes and clips)<br/><a href=${FB} target="_blank" rel="noopener">Facebook</a></p>
       </div>
