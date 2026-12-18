@@ -179,6 +179,9 @@ const niceTitle = t => {
     return w.replace(/^([^a-z]*)([a-z])/, (m, a, b) => a + b.toUpperCase());
   }).join(' ');
 };
+/* "ROSEAU, DOMINICA – December 18, 2026": a dateline, not a standfirst */
+const DATELINE = /^[A-Z][A-Z .,'’-]+[–—-]\s*[A-Z][a-z]+\.? \d{1,2},? \d{4}\.?$/;
+const dropDateline = t => t.replace(/^[A-Z][A-Z .,'’-]+[–—-]\s*[A-Z][a-z]+\.? \d{1,2},? \d{4}\s*[:.–—-]?\s*/, '');
 function fromEntry(e, i) {
   const raw = (e.id && e.id.$t) || '';
   const id = 'post-' + ((raw.match(/post-(\d+)/) || [])[1] || i);
@@ -187,7 +190,7 @@ function fromEntry(e, i) {
   const summary = (e.summary && e.summary.$t) || content || '';
   /* his titles sometimes carry a standfirst and a byline after a double space: keep the headline, use the standfirst as the excerpt */
   const parts = ((e.title && e.title.$t) || '').split(/\s{2,}/).map(x => x.trim()).filter(x => x && !/^by\s/i.test(x));
-  const dek = parts[1] ? strip(parts[1]) : '';
+  const dek = parts[1] && !DATELINE.test(strip(parts[1])) ? strip(parts[1]) : '';
   let img = e.media$thumbnail && e.media$thumbnail.url;
   if (!img && content) { const m = content.match(/<img[^>]+src="([^"]+)"/i); img = m && m[1]; }
   if (img) img = img.replace(/\/(s|w)\d+(-[a-z]\d*)*\//, '/s1600/').replace(/=[swh]\d+[^/]*$/, '=s1600').replace(/\/(default|mqdefault)\.jpg$/, '/hqdefault.jpg');
@@ -195,7 +198,7 @@ function fromEntry(e, i) {
     id, t: niceTitle(strip(parts[0])) || strip(summary).split(' ').slice(0, 8).join(' ') + '…',
     d: ((e.category || [])[0] || {}).term || '',
     date: e.published && e.published.$t ? new Date(e.published.$t) : null,
-    url: alt ? alt.href : BLOG, slug: slugFromUrl(alt && alt.href), img, html: content || null, ex: clip(dek || strip(summary), 170),
+    url: alt ? alt.href : BLOG, slug: slugFromUrl(alt && alt.href), img, html: content || null, ex: clip(dek || dropDateline(strip(summary)).replace(/([a-z][.!?]+)([A-Z][a-z])/g, '$1 $2'), 170),
     c: TONES[i % TONES.length], art: ARTS[i % ARTS.length], live: true,
   };
 }
@@ -628,7 +631,9 @@ const parse = () => {
   let r = decodeURI(location.pathname); r = r.startsWith(BASE) ? r.slice(BASE.length) : r.replace(/^\//, ''); r = r.replace(/index\.html$/, '').replace(/\/+$/, '');
   const m = r.match(/^journal\/(.+)$/);
   if (m) { const id = Object.keys(SLUGS).find(k => SLUGS[k] === m[1]) || (/^post-\d+$/.test(m[1]) ? m[1] : ''); return id || 'journal'; }
-  return ROUTES.some(([p]) => p === r) ? r : '';
+  if (ROUTES.some(([p]) => p === r)) return r;
+  if (r) history.replaceState(null, '', BASE);
+  return '';
 };
 const setUrl = to => { if (BASE) history.pushState(null, '', urlFor(to)); else location.hash = to; };
 const seen = () => { try { return sessionStorage.getItem('oso-load') === '1'; } catch (e) { return false; } };

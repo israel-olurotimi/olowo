@@ -31,6 +31,10 @@ svg{display:block}
 .ne{width:.72em;height:.72em;vertical-align:-.06em}
 
 /* nav */
+/* plain copy of each page for search engines and no-JS visitors: hidden while the app starts, shown only if it never does */
+#root .pre{max-width:760px;margin:0 auto;padding:120px var(--pad) 60px;opacity:0;animation:preShow .4s 4s forwards}
+#root .pre a{color:inherit}
+@keyframes preShow{to{opacity:1}}
 .navbg{position:fixed;top:0;left:0;right:0;height:84px;z-index:39;pointer-events:none;background:linear-gradient(var(--bg) 58%,transparent);opacity:0;transition:opacity .5s}
 .navbg.on{opacity:1}
 .nav{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;justify-content:space-between;align-items:center;padding:16px var(--pad);mix-blend-mode:difference;color:#EDEAE4}
@@ -312,7 +316,7 @@ form.cf{display:flex;flex-direction:column;gap:18px}
 <script src="lib/react.production.min.js"></script>
 <script src="lib/react-dom.production.min.js"></script>
 <script src="lib/htm.umd.js"></script>
-<script src="lib/purify.min.js?v=1797586515"></script>
-<script src="app.js?v=1797586515"></script>
+<script src="lib/purify.min.js?v=1797587556"></script>
+<script src="app.js?v=1797587556"></script>
 </body>
 </html>

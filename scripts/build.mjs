@@ -31,6 +31,8 @@ const niceTitle = t => !t || /[a-z]/.test(t) ? t : t.toLowerCase().split(' ').ma
   if (i && SMALL.has(w)) return w;
   return w.replace(/^([^a-z]*)([a-z])/, (m, a, b) => a + b.toUpperCase());
 }).join(' ');
+const DATELINE = /^[A-Z][A-Z .,'’-]+[–—-]\s*[A-Z][a-z]+\.? \d{1,2},? \d{4}\.?$/;
+const DROP = /^[A-Z][A-Z .,'’-]+[–—-]\s*[A-Z][a-z]+\.? \d{1,2},? \d{4}\s*[:.–—-]?\s*/;
 const bigImg = u => u && u.replace(/\/(s|w)\d+(-[a-z]\d*)*\//, '/s1600/').replace(/=[swh]\d+[^/]*$/, '=s1600');
 const paras = h => decode(String(h || '')
   .replace(/<(script|style|iframe|noscript)[\s\S]*?<\/\1>/gi, '')
@@ -68,12 +70,12 @@ function toPost(e, i, used) {
   used.add(slug);
   return {
     id, slug, title, img: bigImg(img), content, text,
-    desc: clip(strip(parts[1]) || text.join(' '), 160),
+    desc: clip((parts[1] && !DATELINE.test(strip(parts[1])) && strip(parts[1])) || text.join(' ').replace(DROP, ''), 160),
     published: e.published && e.published.$t, updated: (e.updated && e.updated.$t) || (e.published && e.published.$t),
     url: alt ? alt.href : BLOG,
     lite: { // trimmed entry the app reads on first paint
       id: e.id, title: e.title, published: e.published, link: alt ? [alt] : [], category: e.category,
-      media$thumbnail: img ? { url: img } : undefined, summary: { $t: clip(text.join(' '), 400) },
+      media$thumbnail: img ? { url: img } : undefined, summary: { $t: clip(text.join(' ').replace(DROP, ''), 400) },
     },
   };
 }
@@ -116,15 +118,15 @@ function page(shell, { path, title, desc, image, type = 'website', ld, body, ext
     `<meta property="og:title" content="${esc(title)}">`,
     `<meta property="og:description" content="${esc(desc)}">`,
     `<meta property="og:url" content="${esc(url)}">`,
-    image ? `<meta property="og:image" content="${esc(image)}">` : '',
-    `<meta name="twitter:card" content="${image ? 'summary_large_image' : 'summary'}">`,
+    `<meta property="og:image" content="${esc(image || SITE + 'og.png')}">`,
+    '<meta name="twitter:card" content="summary_large_image">',
     ld ? `<script type="application/ld+json">${json(ld)}</script>` : '',
   ].filter(Boolean).join('\n');
   return shell
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(title)}</title>`)
     .replace(/<meta name="description"[^>]*>/, `<meta name="description" content="${esc(desc)}">\n${head}`)
     .replace(/(src|href)="(lib\/|app\.js|favicon\.ico|icon-)/g, `$1="${BASE}$2`)
-    .replace('<div id="root"></div>', `<div id="root"><div class="pre" style="max-width:760px;margin:0 auto;padding:120px 24px 60px">${body}</div></div>\n${extra}`);
+    .replace('<div id="root"></div>', `<div id="root"><div class="pre">${body}</div></div>\n${extra}`);
 }
 
 const link = (p, text) => `<a href="${esc(BASE + p)}">${esc(text)}</a>`;
@@ -150,7 +152,7 @@ async function main() {
   await mkdir(OUT, { recursive: true });
   await cp(join(ROOT, 'app.js'), join(OUT, 'app.js'));
   await cp(join(ROOT, 'lib'), join(OUT, 'lib'), { recursive: true });
-  for (const f of ['favicon.ico', 'icon-32.png', 'icon-180.png', 'icon-192.png', 'icon-512.png']) if (existsSync(join(ROOT, f))) await cp(join(ROOT, f), join(OUT, f));
+  for (const f of ['og.png', 'favicon.ico', 'icon-32.png', 'icon-180.png', 'icon-192.png', 'icon-512.png']) if (existsSync(join(ROOT, f))) await cp(join(ROOT, f), join(OUT, f));
   await writeFile(join(OUT, '.nojekyll'), '');
 
   await write('', page(shell, { path: '', ...PAGES[''], ld: person, extra: boot,
