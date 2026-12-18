@@ -158,20 +158,35 @@ const jsonp = (url, cb) => new Promise(res => {
   sc.src = url; sc.async = true; sc.onerror = () => { if (!done) { done = true; clearTimeout(t); sc.remove(); res(null); } };
   document.body.appendChild(sc);
 });
+/* some posts are titled in capitals; show them in title case so the page stays calm */
+const SMALL = new Set(['a', 'an', 'and', 'as', 'at', 'but', 'by', 'for', 'in', 'of', 'on', 'or', 'the', 'to', 'vs', 'with', 'from']);
+const ACRO = new Set(['PM', 'RCCG', 'DLP', 'UWP', 'CARICOM', 'OECS', 'UN', 'USA', 'UK', 'EKTV', 'BSES', 'NIJ', 'ADFIRC']);
+const niceTitle = t => {
+  if (!t || /[a-z]/.test(t)) return t;
+  return t.toLowerCase().split(' ').map((w, i) => {
+    const up = w.toUpperCase().replace(/[^A-Z]/g, '');
+    if (ACRO.has(up)) return w.toUpperCase();
+    if (i && SMALL.has(w)) return w;
+    return w.replace(/^([^a-z]*)([a-z])/, (m, a, b) => a + b.toUpperCase());
+  }).join(' ');
+};
 function fromEntry(e, i) {
   const raw = (e.id && e.id.$t) || '';
   const id = 'post-' + ((raw.match(/post-(\d+)/) || [])[1] || i);
   const alt = (e.link || []).find(l => l.rel === 'alternate');
   const content = e.content && e.content.$t;
   const summary = (e.summary && e.summary.$t) || content || '';
+  /* his titles sometimes carry a standfirst and a byline after a double space: keep the headline, use the standfirst as the excerpt */
+  const parts = ((e.title && e.title.$t) || '').split(/\s{2,}/).map(x => x.trim()).filter(x => x && !/^by\s/i.test(x));
+  const dek = parts[1] ? strip(parts[1]) : '';
   let img = e.media$thumbnail && e.media$thumbnail.url;
   if (!img && content) { const m = content.match(/<img[^>]+src="([^"]+)"/i); img = m && m[1]; }
-  if (img) img = img.replace(/\/s\d+(-c)?\//, '/s1200/').replace(/=s\d+(-c)?$/, '=s1200');
+  if (img) img = img.replace(/\/s\d+(-[a-z]\d*)*\//, '/s1200/').replace(/=s\d+(-c)?$/, '=s1200');
   return {
-    id, t: strip(e.title && e.title.$t) || 'Untitled',
-    d: ((e.category || [])[0] || {}).term || 'Journal',
+    id, t: niceTitle(strip(parts[0])) || strip(summary).split(' ').slice(0, 8).join(' ') + '…',
+    d: ((e.category || [])[0] || {}).term || '',
     date: e.published && e.published.$t ? new Date(e.published.$t) : null,
-    url: alt ? alt.href : BLOG, img, html: content || null, ex: strip(summary).slice(0, 180),
+    url: alt ? alt.href : BLOG, img, html: content || null, ex: dek || strip(summary).slice(0, 180),
     c: TONES[i % TONES.length], art: ARTS[i % ARTS.length], live: true,
   };
 }
@@ -217,6 +232,7 @@ function useFullPost(p) {
   }, [p && p.id]);
   return html;
 }
+const fmtShort = d => { try { return d ? d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : ''; } catch (e) { return ''; } };
 const fmtDate = d => { try { return d ? d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : ''; } catch (e) { return ''; } };
 
 function Cover({ j }) {
@@ -342,7 +358,7 @@ function Home({ go, posts }) {
         <div class="desk">
           ${posts.slice(0, 4).map((j, i) => html`<a class="dc" key=${j.id} href=${'#' + j.id} onClick=${e => { e.preventDefault(); go(j.id); }} style=${{ '--o': offs[i] }}>
             <${Cover} j=${j}/>
-            <span class="top">${j.d}</span>
+            <span class="top">${j.d || fmtShort(j.date)}</span>
             <h3>${j.t}</h3>
           </a>`)}
         </div>
@@ -518,18 +534,27 @@ function Post({ go, posts, id }) {
     const clean = window.DOMPurify ? window.DOMPurify.sanitize(full, { FORBID_TAGS: ['style', 'script', 'iframe', 'form'], FORBID_ATTR: ['style'] }) : null;
     if (clean != null) body.current.innerHTML = clean; else body.current.textContent = strip(full);
     body.current.querySelectorAll('a').forEach(a => { a.target = '_blank'; a.rel = 'noopener'; });
+    /* Blogger habits: larger inline pictures, no repeat of the cover picture, no empty opening paragraph */
+    const key = u => String(u || '').replace(/\/[^/]+\/[^/]+$/, '').replace(/=[^/]*$/, '');
+    body.current.querySelectorAll('img').forEach((im, i) => {
+      if (p && p.img && i === 0 && key(im.getAttribute('src')) === key(p.img)) { (im.closest('.separator, table, a') || im).remove(); return; }
+      const src = im.getAttribute('src') || '';
+      if (/googleusercontent|bp\.blogspot/.test(src)) im.setAttribute('src', src.replace(/\/(s|w)\d+(-[a-z]\d*)*\//, '/s1600/'));
+      im.removeAttribute('width'); im.removeAttribute('height');
+    });
+    while (body.current.firstElementChild && !body.current.firstElementChild.textContent.trim() && !body.current.firstElementChild.querySelector('img')) body.current.firstElementChild.remove();
   }, [id, full]);
   if (!p) return html`<section class="read"><h1 class="rtitle">This piece has moved.</h1><button class="link" onClick=${() => go('journal')}>Back to the journal <span class="ar">→</span></button></section>`;
   const i = posts.indexOf(p);
   const more = posts.filter(x => x.id !== id).slice(0, 3);
   const nxt = posts[i + 1];
   return html`<article class="read">
-    <div class="rmeta small mute"><button class="link" onClick=${() => go('journal')}>Journal</button><span>${p.d}</span><span>${fmtDate(p.date)}</span></div>
+    <div class="rmeta small mute"><button class="link" onClick=${() => go('journal')}>Journal</button>${p.d ? html`<span>${p.d}</span>` : null}<span>${fmtDate(p.date)}</span></div>
     <h1 class="rtitle">${p.t}</h1>
     ${p.img || !p.live ? html`<div class="rimg"><${Cover} j=${p}/></div>` : null}
     <div class="rbody" ref=${body}></div>
     <div class="rfoot"><a class="link" href=${p.url} target="_blank" rel="noopener">Read on Every Day Insight <span class="ar">↗</span></a>${nxt ? html`<button class="link" onClick=${() => go(nxt.id)}>Next: ${nxt.t} <span class="ar">→</span></button>` : null}</div>
-    ${more.length ? html`<div class="rmore">${more.map(m => html`<a key=${m.id} class="dc" href=${'#' + m.id} onClick=${e => { e.preventDefault(); go(m.id); }} style=${{ '--o': '0px' }}><${Cover} j=${m}/><span class="top">${m.d}</span><h3>${m.t}</h3></a>`)}</div>` : null}
+    ${more.length ? html`<div class="rmore">${more.map(m => html`<a key=${m.id} class="dc" href=${'#' + m.id} onClick=${e => { e.preventDefault(); go(m.id); }} style=${{ '--o': '0px' }}><${Cover} j=${m}/><span class="top">${m.d || fmtShort(m.date)}</span><h3>${m.t}</h3></a>`)}</div>` : null}
   </article>`;
 }
 
@@ -537,7 +562,7 @@ function Journal({ go, posts }) {
   const [topic, setTopic] = useState('All');
   const [q, setQ] = useState('');
   const [n, setN] = useState(10);
-  const topics = ['All', ...Array.from(new Set(posts.map(p => p.d)))];
+  const topics = ['All', ...Array.from(new Set(posts.map(p => p.d).filter(Boolean)))];
   const ql = q.trim().toLowerCase();
   const shown = posts.filter(p => (topic === 'All' || p.d === topic) && (!ql || (p.t + ' ' + p.ex).toLowerCase().includes(ql)));
   const [lead, ...rest] = shown;
@@ -547,18 +572,18 @@ function Journal({ go, posts }) {
       <div class="rv"><p class="small">His writing on politics, culture, travel, climate and faith.</p><a class="link small" href=${BLOG} target="_blank" rel="noopener">Every Day Insight on Blogger <span class="ar">↗</span></a></div>
     </section>
     <div class="jbar rv">
-      <div class="chips" role="group" aria-label="Topics">${topics.map(t => html`<button key=${t} class=${topic === t ? 'on' : ''} aria-pressed=${topic === t} onClick=${() => { setTopic(t); setN(10); }}>${t}</button>`)}</div>
+      ${topics.length > 2 ? html`<div class="chips" role="group" aria-label="Topics">${topics.map(t => html`<button key=${t} class=${topic === t ? 'on' : ''} aria-pressed=${topic === t} onClick=${() => { setTopic(t); setN(10); }}>${t}</button>`)}</div>` : html`<span class="small mute">${posts.length} pieces</span>`}
       <label class="search"><span class="small mute">Search</span><input id="j-search" type="search" value=${q} onInput=${e => { setQ(e.target.value); setN(10); }} placeholder="A word or a place"/></label>
     </div>
     ${!shown.length ? html`<p class="small mute" style="padding:40px var(--pad)">Nothing matches that yet.</p>` : null}
     ${lead ? html`<a class="jlead rv" href=${'#' + lead.id} onClick=${e => { e.preventDefault(); go(lead.id); }}>
       <div class="jl-img"><${Cover} j=${lead}/></div>
-      <div class="jl-txt"><span class="small mute">${lead.d} · ${fmtDate(lead.date)}</span><h2>${lead.t}</h2><p class="small">${lead.ex}</p><span class="link">Read <span class="ar">→</span></span></div>
+      <div class="jl-txt"><span class="small mute">${[lead.d, fmtDate(lead.date)].filter(Boolean).join(' · ')}</span><h2>${lead.t}</h2><p class="small">${lead.ex}</p><span class="link">Read <span class="ar">→</span></span></div>
     </a>` : null}
     <div class="jgrid">
       ${rest.slice(0, n).map(j => html`<a class="jcard rv" key=${j.id} href=${'#' + j.id} onClick=${e => { e.preventDefault(); go(j.id); }}>
         <div class="jc-img"><${Cover} j=${j}/></div>
-        <span class="small mute">${j.d} · ${fmtDate(j.date)}</span>
+        <span class="small mute">${[j.d, fmtDate(j.date)].filter(Boolean).join(' · ')}</span>
         <h3>${j.t}</h3>
       </a>`)}
     </div>
@@ -605,7 +630,7 @@ function App() {
     if (reduce()) { location.hash = to; return; }
     const isPost = to.startsWith('post-');
     const pp = isPost && posts.find(x => x.id === to);
-    setWt({ c: pp ? pp.c : TONE[PAGE_TONE[to] || 'ochre'], label: isPost ? (pp ? pp.d : 'Journal') : (ROUTES.find(r => r[0] === to) || [0, ''])[1] });
+    setWt({ c: pp ? pp.c : TONE[PAGE_TONE[to] || 'ochre'], label: isPost ? ((pp && pp.d) || 'Journal') : (ROUTES.find(r => r[0] === to) || [0, ''])[1] });
     busy.current = true; setWipe('in');
     setTimeout(() => { location.hash = to; setRoute(to); window.scrollTo(0, 0); setWipe('out'); }, 900);
     setTimeout(() => { setWipe('reset'); }, 1900);
