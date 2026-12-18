@@ -99,9 +99,9 @@ const csp = extra => {
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src https://fonts.gstatic.com",
     "img-src 'self' data: https:",
-    "connect-src 'self' https://formsubmit.co",
+    "connect-src 'self' https://api.web3forms.com",
     "media-src https:", "frame-src https://www.youtube.com https://www.youtube-nocookie.com",
-    "form-action 'self' https://formsubmit.co", "base-uri 'self'", "object-src 'none'",
+    "form-action 'self' https://api.web3forms.com", "base-uri 'self'", "object-src 'none'",
   ].join('; ');
 };
 
