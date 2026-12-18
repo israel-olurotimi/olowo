@@ -204,10 +204,11 @@ function fromEntry(e, i) {
 }
 /* short headline for cards and lists: the part before a colon when it stands on its own, then cut to a whole word */
 const shortT = t => { const head = t.split(/:\s/)[0]; const base = head !== t && head.split(' ').length >= 2 ? head : t; return clip(base, 52); };
+const byNewest = (a, b) => (b.date ? +b.date : 0) - (a.date ? +a.date : 0);
 const revive = ps => ps.map(p => ({ ...p, date: p.date ? new Date(p.date) : null }));
 function useJournal() {
   const [status, setStatus] = useState('pending');
-  const [posts, setPosts] = useState(() => { try { const c = JSON.parse(localStorage.getItem('oso-feed4') || 'null'); if (c && c.length) return revive(c); } catch (e) {} return window.__FEED ? window.__FEED.map(fromEntry) : null; });
+  const [posts, setPosts] = useState(() => { try { const c = JSON.parse(localStorage.getItem('oso-feed4') || 'null'); const cached = c && c.length ? revive(c) : null; const built = window.__FEED ? window.__FEED.map(fromEntry).sort(byNewest) : null; if (cached && built) return +(cached[0].date || 0) >= +(built[0].date || 0) ? cached : built; return cached || built; } catch (e) { return window.__FEED ? window.__FEED.map(fromEntry).sort(byNewest) : null; } });
   useEffect(() => {
     let on = true;
     (async () => {
@@ -221,7 +222,7 @@ function useJournal() {
       }
       if (!on) return;
       if (!all.length) { setStatus('failed'); return; }
-      const ps = all.map(fromEntry);
+      const ps = all.map(fromEntry).sort(byNewest);
       ps.forEach(p => { if (p.slug && !SLUGS[p.id] && !Object.values(SLUGS).includes(p.slug)) SLUGS[p.id] = p.slug; });
       setPosts(ps); setStatus('live');
       try { localStorage.setItem('oso-feed4', JSON.stringify(ps.map(p => ({ ...p, html: null })))); } catch (e) {}
@@ -591,8 +592,8 @@ function Post({ go, posts, id }) {
   }, [id, full]);
   if (!p) return html`<${NotFound} go=${go} posts=${posts} piece/>`;
   const i = posts.indexOf(p);
-  const nxt = posts[i + 1];
-  const more = posts.filter(x => x !== p && x !== nxt).slice(0, 3);
+  const more = posts.filter(x => x !== p).slice(0, 3);
+  const nxt = i >= 0 && posts[i + 1] && !more.includes(posts[i + 1]) ? posts[i + 1] : null;
   return html`<article class="read">
     <div class="rmeta small mute"><button class="link" onClick=${() => go('journal')}>Journal</button>${p.d ? html`<span>${p.d}</span>` : null}<span>${fmtDate(p.date)}</span></div>
     <h1 class="rtitle">${p.t}</h1>

@@ -151,7 +151,8 @@ async function write(path, html) {
 async function main() {
   const shell = await readFile(join(ROOT, 'index.html'), 'utf8');
   const used = new Set();
-  const posts = (await loadFeed()).map((e, i) => toPost(e, i, used)).filter(p => p.id !== 'post-undefined');
+  const posts = (await loadFeed()).map((e, i) => toPost(e, i, used)).filter(p => p.id !== 'post-undefined')
+    .sort((a, b) => new Date(b.published) - new Date(a.published));
   const SL = Object.fromEntries(posts.map(p => [p.id, p.slug]));
   const boot = `<script>window.__SLUGS=${json(SL)};window.__FEED=${json(posts.map(p => p.lite))};</script>`;
   const person = { '@context': 'https://schema.org', '@type': 'Person', name: NAME, url: SITE, jobTitle: 'Journalist and broadcaster', sameAs: SAME_AS };
