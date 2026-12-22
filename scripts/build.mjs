@@ -162,7 +162,7 @@ async function main() {
   await mkdir(OUT, { recursive: true });
   await cp(join(ROOT, 'app.js'), join(OUT, 'app.js'));
   await cp(join(ROOT, 'lib'), join(OUT, 'lib'), { recursive: true });
-  for (const f of ['og.png', 'favicon.ico', 'icon-32.png', 'icon-180.png', 'icon-192.png', 'icon-512.png']) if (existsSync(join(ROOT, f))) await cp(join(ROOT, f), join(OUT, f));
+  for (const f of ['og.png', 'favicon.ico', 'icon-32.png', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'olowo-portrait.jpg']) if (existsSync(join(ROOT, f))) await cp(join(ROOT, f), join(OUT, f));
   await writeFile(join(OUT, '.nojekyll'), '');
 
   const website = { '@context': 'https://schema.org', '@type': 'WebSite', name: NAME, url: SITE, inLanguage: 'en', author: { '@type': 'Person', name: NAME } };

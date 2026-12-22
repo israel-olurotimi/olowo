@@ -483,7 +483,7 @@ function About({ go }) {
           <p class="small">For more than fourteen years he worked in news, as a reporter, newscaster, presenter and news editor. He has also led corporate communications and taught at a polytechnic. Today he lives and writes in Portsmouth, Dominica.</p>
         </div>
       </div>
-      <div class="ab-portrait rv"><${Tone} c=${TONE.plum} art="face"/></div>
+      <div class="ab-portrait rv"><img src=${BASE + 'olowo-portrait.jpg'} width="1120" height="1400" alt="Oluwatosin Samuel Olowo speaking at an event, wearing a headset microphone" fetchpriority="high"/></div>
     </section>
     <${Chapters}/>
     <section class="ab-band rv">
