@@ -563,6 +563,50 @@ function Contact() {
   </section>`;
 }
 
+function Share({ url, title }) {
+  const [open, setOpen] = useState(false);
+  const [done, setDone] = useState(false);
+  const box = useRef(null);
+  useEffect(() => { setOpen(false); setDone(false); }, [url]);
+  useEffect(() => {
+    if (!open) return;
+    const away = e => { if (box.current && !box.current.contains(e.target)) setOpen(false); };
+    const esc = e => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('pointerdown', away); document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('pointerdown', away); document.removeEventListener('keydown', esc); };
+  }, [open]);
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(url); }
+    catch (_) { const t = document.createElement('textarea'); t.value = url; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (__) {} t.remove(); }
+    setDone(true); setOpen(false); setTimeout(() => setDone(false), 2200);
+  };
+  const press = async () => {
+    /* phones and tablets: the system share sheet already lists every app and "Copy" */
+    if (navigator.share && matchMedia('(pointer:coarse)').matches) {
+      try { await navigator.share({ title, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+    setOpen(o => !o);
+  };
+  const q = encodeURIComponent, text = q(title + ' ' + url);
+  const apps = [
+    ['WhatsApp', 'https://wa.me/?text=' + text],
+    ['Facebook', 'https://www.facebook.com/sharer/sharer.php?u=' + q(url)],
+    ['X', 'https://twitter.com/intent/tweet?text=' + q(title) + '&url=' + q(url)],
+    ['Email', 'mailto:?subject=' + q(title) + '&body=' + q(url)]
+  ];
+  return html`<div class="shr" ref=${box}>
+    <button class="link shr-b" aria-haspopup="menu" aria-expanded=${open} onClick=${press}>
+      <svg class="shr-i" viewBox="0 0 16 16" aria-hidden="true"><circle cx="12.5" cy="3.5" r="2" fill="none" stroke="currentColor" stroke-width="1.1"/><circle cx="3.5" cy="8" r="2" fill="none" stroke="currentColor" stroke-width="1.1"/><circle cx="12.5" cy="12.5" r="2" fill="none" stroke="currentColor" stroke-width="1.1"/><path d="M5.3 7l5.4-2.5M5.3 9l5.4 2.5" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg>
+      <span>${done ? 'Link copied' : 'Share'}</span>
+    </button>
+    <span class="sr-only" role="status" aria-live="polite">${done ? 'Link copied' : ''}</span>
+    ${open ? html`<div class="shr-m" role="menu">
+      <button role="menuitem" onClick=${copy}>Copy link</button>
+      ${apps.map(([n, h]) => html`<a key=${n} role="menuitem" href=${h} target="_blank" rel="noopener" onClick=${() => setOpen(false)}>${n}</a>`)}
+    </div>` : null}
+  </div>`;
+}
+
 function Post({ go, posts, id }) {
   const p = posts.find(x => x.id === id);
   const full = useFullPost(p);
@@ -595,7 +639,7 @@ function Post({ go, posts, id }) {
   const more = posts.filter(x => x !== p).slice(0, 3);
   const nxt = i >= 0 && posts[i + 1] && !more.includes(posts[i + 1]) ? posts[i + 1] : null;
   return html`<article class="read">
-    <div class="rmeta small mute"><button class="link" onClick=${() => go('journal')}>Journal</button>${p.d ? html`<span>${p.d}</span>` : null}<span>${fmtDate(p.date)}</span></div>
+    <div class="rmeta small mute"><button class="link" onClick=${() => go('journal')}>Journal</button>${p.d ? html`<span>${p.d}</span>` : null}<span>${fmtDate(p.date)}</span><${Share} url=${BASE ? location.origin + urlFor(p.id) : location.href} title=${p.t}/></div>
     <h1 class="rtitle">${p.t}</h1>
     ${p.img ? html`<figure class="rphoto"><img src=${p.img} alt="" onError=${e => { e.target.closest('figure').style.display = 'none'; }}/></figure>` : !p.live ? html`<div class="rimg"><${Cover} j=${p}/></div>` : null}
     <div class="rbody" ref=${body}></div>
