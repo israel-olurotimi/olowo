@@ -172,7 +172,7 @@ const jsonp = (url, cb) => new Promise(res => {
 });
 /* some posts are titled in capitals; show them in title case so the page stays calm */
 const SMALL = new Set(['a', 'an', 'and', 'as', 'at', 'but', 'by', 'for', 'in', 'of', 'on', 'or', 'the', 'to', 'vs', 'with', 'from']);
-const ACRO = new Set(['PM', 'RCCG', 'DLP', 'UWP', 'CARICOM', 'OECS', 'UN', 'USA', 'UK', 'EKTV', 'BSES', 'NIJ', 'ADFIRC']);
+const ACRO = new Set(['PM', 'RCCG', 'DLP', 'UWP', 'CARICOM', 'OECS', 'UN', 'US', 'USA', 'UK', 'EU', 'UAE', 'NATO', 'IMF', 'CIP', 'CBI', 'ECCB', 'CXC', 'PAHO', 'TV', 'EKTV', 'BSES', 'NIJ', 'ADFIRC']);
 const niceTitle = t => {
   if (!t || /[a-z]/.test(t)) return t;
   return t.toLowerCase().split(' ').map((w, i) => {

@@ -24,7 +24,7 @@ const clip = (s, n) => { if (s.length <= n) return s; const c = s.slice(0, n); c
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const json = v => JSON.stringify(v).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
 const SMALL = new Set(['a', 'an', 'and', 'as', 'at', 'but', 'by', 'for', 'in', 'of', 'on', 'or', 'the', 'to', 'vs', 'with', 'from']);
-const ACRO = new Set(['PM', 'RCCG', 'DLP', 'UWP', 'CARICOM', 'OECS', 'UN', 'USA', 'UK', 'EKTV', 'BSES', 'NIJ', 'ADFIRC']);
+const ACRO = new Set(['PM', 'RCCG', 'DLP', 'UWP', 'CARICOM', 'OECS', 'UN', 'US', 'USA', 'UK', 'EU', 'UAE', 'NATO', 'IMF', 'CIP', 'CBI', 'ECCB', 'CXC', 'PAHO', 'TV', 'EKTV', 'BSES', 'NIJ', 'ADFIRC']);
 const niceTitle = t => !t || /[a-z]/.test(t) ? t : t.toLowerCase().split(' ').map((w, i) => {
   const up = w.toUpperCase().replace(/[^A-Z]/g, '');
   if (ACRO.has(up)) return w.toUpperCase();
