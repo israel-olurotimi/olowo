@@ -53,6 +53,8 @@ const ROUTES = [['', 'Home'], ['journal', 'Journal'], ['about', 'About'], ['work
 /* clean links: the built site sets <meta name="site-base">, and then pages live at /journal/, /about/ and /journal/<post>/ instead of after a # */
 const BASE = ((document.querySelector('meta[name="site-base"]') || {}).content) || '';
 const SLUGS = window.__SLUGS || {};
+/* posts that already have their own built page: a post published since the last build has none yet, so link previews would fail on our address */
+const BUILT = new Set(Object.keys(window.__SLUGS || {}));
 const slugFromUrl = u => ((u || '').match(/\/([^/]+)\.html(?:$|[?#])/) || [])[1] || '';
 const urlFor = to => { if (!to) return BASE; if (to.startsWith('post-')) return BASE + 'journal/' + (SLUGS[to] || to) + '/'; return BASE + to + '/'; };
 const href = to => BASE ? urlFor(to) : '#' + to;
@@ -639,7 +641,7 @@ function Post({ go, posts, id }) {
   const more = posts.filter(x => x !== p).slice(0, 3);
   const nxt = i >= 0 && posts[i + 1] && !more.includes(posts[i + 1]) ? posts[i + 1] : null;
   return html`<article class="read">
-    <div class="rmeta small mute"><button class="link" onClick=${() => go('journal')}>Journal</button>${p.d ? html`<span>${p.d}</span>` : null}<span>${fmtDate(p.date)}</span><${Share} url=${BASE ? location.origin + urlFor(p.id) : location.href} title=${p.t}/></div>
+    <div class="rmeta small mute"><button class="link" onClick=${() => go('journal')}>Journal</button>${p.d ? html`<span>${p.d}</span>` : null}<span>${fmtDate(p.date)}</span><${Share} url=${BASE && BUILT.has(p.id) ? location.origin + urlFor(p.id) : BASE && p.url ? p.url : location.href} title=${p.t}/></div>
     <h1 class="rtitle">${p.t}</h1>
     ${p.img ? html`<figure class="rphoto"><img src=${p.img} alt="" onError=${e => { e.target.closest('figure').style.display = 'none'; }}/></figure>` : !p.live ? html`<div class="rimg"><${Cover} j=${p}/></div>` : null}
     <div class="rbody" ref=${body}></div>
